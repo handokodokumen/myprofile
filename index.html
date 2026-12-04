@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CV Online — MyProfile</title>
+<meta name="description" content="CV online profesional: profil, pengalaman, keahlian, proyek, dan sertifikat.">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="profile"><meta property="og:title" content="CV Online — MyProfile"><meta property="og:description" content="CV online profesional.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script>
+  /* Sebelum cat pertama: pasang tema tersimpan (tanpa kedipan warna) dan mulai mengambil data SEKARANG,
+     paralel dengan pemuatan app.js — bukan menunggu skrip selesai diurai. */
+  MP.theme.applyStored(); MP.preconnect();
+  (function () { var c = MP.ls.get('mp_pub'); window.__pub = MP.configured ? MP.get({ action: 'getPublic', v: c && c.sig || '' }) : null; window.__pub && window.__pub.catch(function () { }); })();
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Lompat ke konten</a>
+<div id="app" aria-busy="true">
+  <!-- Kerangka awal: tampil seketika selagi data dimuat -->
+  <div class="nav"><div class="wrap"><div class="brand"><div class="logo sk-b" style="background:none"></div><div class="sk-b" style="width:110px;height:18px"></div></div></div></div>
+  <div class="wrap" style="padding-top:64px;padding-bottom:64px;display:grid;gap:18px;max-width:720px;margin-left:max(24px,calc((100% - 1152px)/2 + 24px))">
+    <div class="sk-b" style="width:200px;height:28px;border-radius:9999px"></div>
+    <div class="sk-b" style="width:70%;height:48px"></div>
+    <div class="sk-b" style="width:50%;height:24px"></div>
+    <div class="sk-b" style="width:90%;height:70px"></div>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+<noscript><div class="err"><h1>Aktifkan JavaScript</h1><p>Halaman CV ini memerlukan JavaScript untuk ditampilkan.</p></div></noscript>
+<script src="js/app.js" defer></script>
+</body>
+</html>

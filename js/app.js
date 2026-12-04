@@ -1,0 +1,213 @@
+/* MyProfile — app.js: halaman CV publik. Render dari cache lokal seketika, validasi ke server di latar. */
+(function () {
+  'use strict';
+  var esc = MP.esc, ic = MP.icon, $ = MP.$;
+  var cur = null;                                   // data yang sedang tampil
+
+  /* ---------- teks antarmuka (id / en) ---------- */
+  var T = {
+    id: {
+      nav: { about: 'Tentang', experience: 'Pengalaman', skills: 'Keahlian', projects: 'Proyek', education: 'Pendidikan', certifications: 'Sertifikat', contact: 'Kontak' },
+      h: { about: ['Kenali ', 'saya'], experience: ['Pengalaman ', 'Kerja'], skills: ['Keahlian ', 'Teknis'], projects: ['Proyek ', 'Unggulan'], education: ['Pendidikan ', 'Saya'], certifications: ['Sertifi', 'kat'], contact: ['Mari Bekerja ', 'Bersama'] },
+      sub: { skills: 'Alat, kerangka kerja, dan keahlian yang saya pakai sehari-hari.', projects: 'Pilihan karya yang pernah saya bangun.' },
+      hi: 'Halo, saya ', avail: 'Terbuka untuk Peluang', viewProj: 'Lihat Proyek', contactMe: 'Hubungi Saya', dl: 'Unduh CV', moreAbout: 'Lihat Pengalaman',
+      info: { nama: 'Nama', email: 'Email', lokasi: 'Lokasi', telepon: 'Telepon', pendidikan: 'Pendidikan', ipk: 'IPK / Nilai' },
+      demo: 'Live Demo', code: 'Lihat Kode', feat: 'Unggulan', now: 'Sekarang', cred: 'Lihat Kredensial',
+      cta: 'Sedang mencari kolaborasi, proyek, atau peluang baru? Mari berdiskusi.', sendMail: 'Kirim Email', li: 'Hubungi via LinkedIn',
+      rights: 'Hak cipta dilindungi.', privacy: 'Kebijakan Privasi', top: 'Kembali ke atas', close: 'Tutup', mode: 'Ubah mode tampilan', menu: 'Buka menu',
+      dlOk: 'Mengunduh CV…', print: 'Membuka dialog cetak — pilih "Simpan sebagai PDF"', errT: 'CV belum dapat ditampilkan', retry: 'Coba lagi',
+      cfg: 'Konfigurasi belum lengkap. Isi GAS_URL di berkas js/config.js dengan alamat Web App (berakhiran /exec).',
+      mon: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
+    },
+    en: {
+      nav: { about: 'About', experience: 'Experience', skills: 'Skills', projects: 'Projects', education: 'Education', certifications: 'Certifications', contact: 'Contact' },
+      h: { about: ['Get to know ', 'me'], experience: ['Work ', 'Experience'], skills: ['Technical ', 'Skills'], projects: ['Featured ', 'Projects'], education: ['My ', 'Education'], certifications: ['Certifi', 'cations'], contact: ["Let's Work ", 'Together'] },
+      sub: { skills: 'Core tools, frameworks, and craft I use every day.', projects: 'Selected work I have built.' },
+      hi: "Hi, I'm ", avail: 'Available for Opportunities', viewProj: 'View My Projects', contactMe: 'Contact Me', dl: 'Download CV', moreAbout: 'My Experience',
+      info: { nama: 'Name', email: 'Email', lokasi: 'Location', telepon: 'Phone', pendidikan: 'Education', ipk: 'GPA / Score' },
+      demo: 'Live Demo', code: 'View Code', feat: 'Featured', now: 'Present', cred: 'View Credential',
+      cta: "Looking for collaboration, a project, or a new opportunity? Let's talk.", sendMail: 'Send Email', li: 'Connect on LinkedIn',
+      rights: 'All rights reserved.', privacy: 'Privacy Policy', top: 'Back to top', close: 'Close', mode: 'Toggle display mode', menu: 'Open menu',
+      dlOk: 'Downloading CV…', print: 'Opening print dialog — choose "Save as PDF"', errT: 'CV cannot be displayed yet', retry: 'Try again',
+      cfg: 'Configuration incomplete. Set GAS_URL in js/config.js to your Web App address (ending in /exec).',
+      mon: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+    }
+  };
+  var lang = 'id';
+  function t() { return T[lang] || T.id; }
+
+  /* ---------- helper tampilan ---------- */
+  function bln(m) { var p = String(m || '').split('-'); return p.length === 2 ? t().mon[Number(p[1]) - 1] + ' ' + p[0] : ''; }
+  function periode(a, b) { return (bln(a) || '') + ' – ' + (b ? bln(b) : t().now); }
+  function initials(n) { return String(n || '?').trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join('').toUpperCase(); }
+  function paras(s) { return String(s || '').split(/\n\s*\n/).map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) { return '<p>' + esc(x) + '</p>'; }).join(''); }
+  function heading(key, withSub, center) {
+    var h = t().h[key], sub = withSub && t().sub[key];
+    return '<div class="sh' + (center ? ' c' : '') + '"><h2>' + esc(h[0]) + '<span class="hl">' + esc(h[1]) + '</span></h2>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div>';
+  }
+  function infoCard(icon, label, val) {
+    return '<div class="card info"><span class="ico-c">' + ic(icon, 20) + '</span><div style="min-width:0"><small>' + esc(label) + '</small><span>' + esc(val || '—') + '</span></div></div>';
+  }
+
+  /* ---------- bagian-bagian halaman ---------- */
+  function sHero(d) {
+    var p = d.profil, k = d.konfigurasi, x = t(), foto = MP.img(p.foto_url, 800), links = '';
+    if (MP.safeUrl(p.linkedin)) links += '<a href="' + esc(MP.safeUrl(p.linkedin)) + '" target="_blank" rel="noopener" aria-label="LinkedIn">' + ic('linkedin', 16) + '</a>';
+    if (MP.safeUrl(p.github)) links += '<a href="' + esc(MP.safeUrl(p.github)) + '" target="_blank" rel="noopener" aria-label="GitHub">' + ic('github', 16) + '</a>';
+    if (p.email) links += '<a href="mailto:' + esc(p.email) + '" aria-label="Email">' + ic('mail', 16) + '</a>';
+    return '<section id="hero"><div class="wrap hero"><div class="hero-t">' +
+      (p.tersedia === 'ya' ? '<span class="badge" role="status"><i></i>' + esc(x.avail) + '</span>' : '') +
+      '<div><h1>' + esc(x.hi) + '<span class="hl">' + esc(p.nama) + '</span></h1><p class="role">' + esc(p.jabatan) + '</p></div>' +
+      (p.ringkasan ? '<p class="sum">' + esc(p.ringkasan) + '</p>' : '') +
+      '<div class="row no-print"><a class="btn btn-p" href="#projects">' + esc(x.viewProj) + '</a><a class="btn btn-s" href="#contact">' + esc(x.contactMe) + '</a></div>' +
+      (links ? '<div class="soc no-print">' + links + '</div>' : '') +
+      '<div class="print-contact">' + esc([p.email, p.telepon, p.lokasi].filter(Boolean).join('  ·  ')) + '</div>' +
+      '</div><div class="photo-w"><div class="photo"><div class="pf">' +
+      (foto ? '<img src="' + esc(foto) + '" alt="' + esc(p.nama) + '" width="640" height="640" fetchpriority="high" decoding="async">' : '<div class="initials">' + esc(initials(p.nama)) + '</div>') + '</div>' +
+      (p.stat_angka ? '<div class="stat"><span class="ico">' + ic('award', 20) + '</span><div><b>' + esc(p.stat_angka) + '</b><small>' + esc(p.stat_teks) + '</small></div></div>' : '') +
+      '</div></div></div></section>';
+  }
+  function sAbout(d, cls) {
+    var p = d.profil, ed = d.pendidikan[0], x = t();
+    return '<section id="about" class="s ' + cls + '"><div class="wrap about"><div class="col">' + heading('about') + paras(p.tentang) +
+      (d.pengalaman.length ? '<a class="btn btn-s no-print" href="#experience">' + esc(x.moreAbout) + '</a>' : '') + '</div><div class="cards">' +
+      infoCard('user', x.info.nama, p.nama) + infoCard('mail', x.info.email, p.email) + infoCard('pin', x.info.lokasi, p.lokasi) + infoCard('phone', x.info.telepon, p.telepon) +
+      infoCard('book', x.info.pendidikan, ed ? [ed.jurusan, ed.institusi].filter(Boolean).join(', ') : '') + infoCard('star', x.info.ipk, ed && ed.ipk) + '</div></div></section>';
+  }
+  function sExp(d, cls) {
+    return '<section id="experience" class="s ' + cls + '"><div class="wrap">' + heading('experience') + '<div class="tl">' +
+      d.pengalaman.map(function (e) { return '<div class="ti print-avoid"><div class="yr">' + esc(periode(e.mulai, e.selesai)) + '</div><div class="bx"><h3>' + esc(e.posisi) + '</h3><p style="color:var(--text);font-weight:500">' + esc(e.perusahaan) + '</p>' + (e.deskripsi ? '<p>' + esc(e.deskripsi) + '</p>' : '') + '</div></div>'; }).join('') + '</div></div></section>';
+  }
+  function sSkills(d, cls) {
+    return '<section id="skills" class="s ' + cls + '"><div class="wrap">' + heading('skills', true, true) + '<div class="skills">' +
+      d.keahlian.map(function (k) { return '<div class="sk"><div class="t">' + ic(k.ikon || 'code', 28) + '</div><span>' + esc(k.nama) + '</span><div class="bar" role="img" aria-label="' + esc(k.nama) + ' ' + (Number(k.level) || 3) + '/5"><i style="width:' + (Math.min(5, Math.max(1, Number(k.level) || 3)) * 20) + '%"></i></div></div>'; }).join('') + '</div></div></section>';
+  }
+  function sProj(d, cls) {
+    var x = t();
+    return '<section id="projects" class="s ' + cls + '"><div class="wrap">' + heading('projects', true) + '<div class="proj">' +
+      d.proyek.map(function (p) {
+        var im = MP.img(p.gambar, 800), demo = MP.safeUrl(p.demo), kode = MP.safeUrl(p.kode), tags = String(p.tag || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+        return '<article class="pc"><div class="im">' + (im ? '<img src="' + esc(im) + '" alt="' + esc(p.judul) + '" width="800" height="450" loading="lazy" decoding="async">' : ic('layers', 44)) + '</div><div class="bd"><header><h3>' + esc(p.judul) + '</h3>' +
+          (p.unggulan === 'ya' ? '<span class="feat">' + esc(x.feat) + '</span>' : '') + '</header>' + (p.deskripsi ? '<p>' + esc(p.deskripsi) + '</p>' : '') +
+          (tags.length ? '<div class="tags">' + tags.map(function (g) { return '<span class="tag">' + esc(g) + '</span>'; }).join('') + '</div>' : '') +
+          ((demo || kode) ? '<footer>' + (demo ? '<a class="btn btn-p btn-sm" href="' + esc(demo) + '" target="_blank" rel="noopener">' + ic('link', 16) + esc(x.demo) + '</a>' : '') + (kode ? '<a class="btn btn-s btn-sm" href="' + esc(kode) + '" target="_blank" rel="noopener">' + ic('code', 16) + esc(x.code) + '</a>' : '') + '</footer>' : '') +
+          '</div></article>';
+      }).join('') + '</div></div></section>';
+  }
+  function sEdu(d, cls) {
+    return '<section id="education" class="s ' + cls + '"><div class="wrap">' + heading('education') + '<div class="tl">' +
+      d.pendidikan.map(function (e) { return '<div class="ti"><div class="yr">' + esc(e.tahun) + '</div><div class="bx"><div class="cd"><div><h3>' + esc(e.institusi) + '</h3>' + (e.jurusan ? '<p>' + esc(e.jurusan) + '</p>' : '') + '</div>' + (e.ipk ? '<span class="chip">' + esc(e.ipk) + '</span>' : '') + '</div></div></div>'; }).join('') + '</div></div></section>';
+  }
+  function sCert(d, cls) {
+    return '<section id="certifications" class="s ' + cls + '"><div class="wrap">' + heading('certifications') + '<div class="certs">' +
+      d.sertifikat.map(function (c) {
+        var u = MP.safeUrl(c.tautan);
+        return '<article class="cc"><div><div class="tp"><span class="ico-c">' + ic('award', 20) + '</span>' + (c.tahun ? '<span class="chip">' + esc(c.tahun) + '</span>' : '') + '</div><h3>' + esc(c.nama) + '</h3>' + (c.penerbit ? '<p>' + esc(c.penerbit) + '</p>' : '') + '</div>' +
+          (u ? '<a class="cr" href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(t().cred) + ic('right', 16) + '</a>' : '') + '</article>';
+      }).join('') + '</div></div></section>';
+  }
+  function sContact(d) {
+    var p = d.profil, x = t(), li = MP.safeUrl(p.linkedin);
+    return '<section id="contact" class="s"><div class="wrap"><div class="in">' + heading('contact') + '<p>' + esc(x.cta) + '</p><div class="row no-print" style="justify-content:center">' +
+      (p.email ? '<a class="btn btn-p" href="mailto:' + esc(p.email) + '">' + ic('mail', 18) + esc(x.sendMail) + '</a>' : '') +
+      (li ? '<a class="btn btn-s" href="' + esc(li) + '" target="_blank" rel="noopener">' + ic('link', 18) + esc(x.li) + '</a>' : '') + '</div>' + (p.email ? '<div class="em">' + esc(p.email) + '</div>' : '') + '</div></div></section>';
+  }
+
+  /* ---------- render utama ---------- */
+  function render(d) {
+    cur = d;
+    var k = d.konfigurasi || {}, p = d.profil || {}, x;
+    lang = k.bahasa === 'en' ? 'en' : 'id'; x = t();
+    document.documentElement.lang = lang;
+    var base = MP.theme.fromKonfigurasi(k);
+    if (MP.theme.isValid(base)) { MP.ls.set('mp_theme', base); MP.theme.apply(MP.theme.variant(base, MP.ls.get('mp_variant'))); }
+
+    var order = [['about', sAbout, true], ['experience', sExp, d.pengalaman.length], ['skills', sSkills, d.keahlian.length], ['projects', sProj, d.proyek.length], ['education', sEdu, d.pendidikan.length], ['certifications', sCert, d.sertifikat.length]];
+    var present = order.filter(function (o) { return o[2]; });
+    var body = sHero(d) + present.map(function (o, i) { return o[1](d, i % 2 === 0 ? 'alt' : ''); }).join('') + sContact(d);
+    var navKeys = present.map(function (o) { return o[0]; }).concat(['contact']);
+    var logo = k.logo_inisial || initials(p.nama), dark = MP.theme.isDark(MP.theme.variant(base || {}, MP.ls.get('mp_variant')) || {});
+    var nav = '<header class="nav"><div class="wrap"><a class="brand" href="#hero" aria-label="' + esc(k.app_name || 'MyProfile') + '"><span class="logo">' + esc(logo) + '</span><span>' + esc(k.app_name || 'MyProfile') + '</span></a>' +
+      '<nav class="links" aria-label="Menu utama">' + navKeys.map(function (n) { return '<a href="#' + n + '" data-n="' + n + '">' + esc(x.nav[n]) + '</a>'; }).join('') + '</nav>' +
+      '<div class="nav-r"><button class="icon-btn" data-act="mode" aria-label="' + esc(x.mode) + '" title="' + esc(x.mode) + '">' + ic(dark ? 'sun' : 'moon', 18) + '</button>' +
+      '<button class="btn btn-p btn-sm pill dl" data-act="dl">' + ic('download', 18) + esc(x.dl) + '</button>' +
+      '<button class="icon-btn" id="menuBtn" aria-label="' + esc(x.menu) + '" aria-expanded="false" aria-controls="mm">' + ic('menu', 22) + '</button></div></div>' +
+      '<div class="mm" id="mm">' + navKeys.map(function (n) { return '<a href="#' + n + '">' + esc(x.nav[n]) + '</a>'; }).join('') + '<button class="btn btn-p btn-full pill" data-act="dl">' + ic('download', 18) + esc(x.dl) + '</button></div></header>';
+    var foot = '<footer class="ft"><div class="wrap"><div><b>' + esc(p.nama) + '</b><small>© ' + new Date().getFullYear() + ' ' + esc(k.app_name || 'MyProfile') + '. ' + esc(x.rights) + '</small></div>' +
+      '<nav aria-label="Footer">' + navKeys.slice(0, 5).map(function (n) { return '<a href="#' + n + '">' + esc(x.nav[n]) + '</a>'; }).join('') + '</nav>' +
+      '<div class="rt"><button class="lnk" data-act="privacy">' + esc(x.privacy) + '</button><a class="up" href="#hero" aria-label="' + esc(x.top) + '">' + ic('arrowup', 20) + '</a></div></div></footer>' +
+      '<dialog class="dlg" id="pv" aria-labelledby="pvT"><h2 id="pvT">' + esc(x.privacy) + '</h2><p>' + esc(k.privacy_text || '') + '</p><button class="btn btn-p" data-act="closepv">' + esc(x.close) + '</button></dialog>';
+    var app = $('#app'); app.innerHTML = nav + '<main id="main">' + body + '</main>' + foot; app.removeAttribute('aria-busy');
+    meta(d); spy();
+  }
+
+  function meta(d) {
+    var k = d.konfigurasi, p = d.profil, title = k.page_title || (p.nama + ' — ' + p.jabatan), desc = k.meta_desc || p.ringkasan || '';
+    document.title = title;
+    [['meta[name=description]', desc], ['meta[property="og:title"]', title], ['meta[property="og:description"]', desc]].forEach(function (a) { var e = $(a[0]); if (e) e.setAttribute('content', a[1]); });
+    var old = $('#ld'); if (old) old.remove();
+    var s = document.createElement('script'); s.type = 'application/ld+json'; s.id = 'ld';
+    s.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Person', name: p.nama, jobTitle: p.jabatan, description: desc, email: p.email ? 'mailto:' + p.email : undefined, address: p.lokasi || undefined,
+      sameAs: [MP.safeUrl(p.linkedin), MP.safeUrl(p.github)].filter(Boolean) }).replace(/</g, '\\u003c');
+    document.head.appendChild(s);
+  }
+
+  var io = null;
+  function spy() {
+    if (io) io.disconnect();
+    if (!('IntersectionObserver' in window)) return;
+    io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) MP.$$('.links a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-n') === e.target.id); }); });
+    }, { rootMargin: '-40% 0px -55% 0px' });
+    MP.$$('main section').forEach(function (s) { io.observe(s); });
+  }
+
+  /* ---------- interaksi (delegasi: satu pendengar, tetap berlaku setelah render ulang) ---------- */
+  var tt;
+  function toast(m) { var e = $('#toast'); e.textContent = m; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { e.classList.remove('on'); }, 2400); }
+  function download() {
+    var u = MP.safeUrl(cur && cur.konfigurasi.pdf_url);
+    MP.track('download');
+    if (u) {
+      var a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.download = (cur.konfigurasi.pdf_nama || 'CV') + '.pdf';
+      document.body.appendChild(a); a.click(); a.remove(); toast(t().dlOk);
+    } else { toast(t().print); setTimeout(function () { window.print(); }, 350); }
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]'), mb = e.target.closest('#menuBtn'), a = e.target.closest('.mm a');
+    if (mb) { var m = $('#mm'), o = m.classList.toggle('open'); mb.setAttribute('aria-expanded', o); return; }
+    if (a) { $('#mm').classList.remove('open'); $('#menuBtn').setAttribute('aria-expanded', 'false'); }
+    if (!b) return;
+    var act = b.getAttribute('data-act');
+    if (act === 'dl') download();
+    else if (act === 'privacy') { var d = $('#pv'); d.showModal ? d.showModal() : d.setAttribute('open', ''); }
+    else if (act === 'closepv') $('#pv').close();
+    else if (act === 'mode') {
+      var base = MP.theme.fromKonfigurasi(cur.konfigurasi), now = MP.theme.variant(base, MP.ls.get('mp_variant'));
+      MP.ls.set('mp_variant', MP.theme.isDark(now) ? 'light' : 'dark'); render(cur);
+    }
+  });
+
+  /* ---------- statistik: 1 kunjungan per sesi tab; pemilik tidak dihitung ---------- */
+  function hitung() {
+    try { if (sessionStorage.getItem('mp_v') || localStorage.getItem('mp_owner') || /[?&]preview/.test(location.search)) return; sessionStorage.setItem('mp_v', '1'); } catch (e) { }
+    MP.track('visit');
+  }
+
+  /* ---------- boot: cache dulu (0 ms), lalu validasi ke server ---------- */
+  function showErr(msg) {
+    $('#app').innerHTML = '<div class="err"><h1>' + esc(t().errT) + '</h1><p>' + esc(msg) + '</p><button class="btn btn-p" onclick="location.reload()">' + esc(t().retry) + '</button></div>'; $('#app').removeAttribute('aria-busy');
+  }
+  function boot() {
+    var c = MP.ls.get('mp_pub');
+    if (c && c.data) { try { render(c.data); } catch (e) { MP.ls.del('mp_pub'); c = null; } }
+    if (!MP.configured) { if (!c) showErr(T.id.cfg); return; }
+    (window.__pub || MP.get({ action: 'getPublic', v: c ? c.sig : '' })).then(function (r) {
+      if (!r.success) throw new Error(r.message);
+      if (!r.notModified && r.data) { MP.ls.set('mp_pub', { sig: r.sig, data: r.data }); render(r.data); }
+      else if (!cur && c) render(c.data);
+      hitung();
+    }).catch(function (e) { if (!cur) showErr(e.message); });
+  }
+  boot();
+})();

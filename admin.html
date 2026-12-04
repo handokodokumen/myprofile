@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admin — MyProfile</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Poppins:wght@600;700&display=swap">
+<link rel="stylesheet" href="css/admin.css">
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script>MP.preconnect();</script>
+</head>
+<body>
+<div id="login" hidden>
+  <form class="lg" id="loginForm" autocomplete="on" novalidate>
+    <div class="logo" aria-hidden="true">MP</div>
+    <h1>Masuk Admin</h1>
+    <p class="s">Kelola isi CV dan tema tampilan Anda.</p>
+    <div class="fld" id="lgF"><label for="lgPw">Kata sandi</label>
+      <div class="pw"><input id="lgPw" type="password" autocomplete="current-password" required><button type="button" class="ib" data-act="showpw" aria-label="Tampilkan kata sandi" style="border:0">&#128065;</button></div>
+      <small class="e" id="lgE" role="alert"></small></div>
+    <button class="btn btn-p" id="lgBtn" type="submit" style="width:100%">Masuk</button>
+    <p class="s" style="font-size:12.5px;margin:0">Kata sandi awal ada di <b>Log eksekusi</b> Apps Script setelah menjalankan <code>setupAppEnvironment</code>.</p>
+  </form>
+</div>
+
+<div id="shell" hidden>
+  <aside class="side" id="side" aria-label="Navigasi admin"><div class="bd"><div class="brand"><span class="lo" id="sbLogo">MP</span><b>MyProfile</b><small>Admin</small></div><nav class="nv" id="nav"></nav></div>
+    <div class="ft"><div class="thm"><div><b id="sbTheme">—</b><small>Tema aktif</small></div><i id="sbDot"></i></div><button class="btn btn-o btn-s" data-act="logout">Keluar</button></div></aside>
+  <div class="scrim" id="scrim"></div>
+  <div class="main">
+    <header class="top"><button class="ib" id="hb" aria-label="Buka menu" data-act="menu">&#9776;</button><h1 id="ttl">Dashboard</h1>
+      <div class="sp"><span class="sync" id="sync" role="status" aria-live="polite"></span><a class="btn btn-o btn-s hide-s" id="viewPub" href="index.html?preview=1" target="_blank" rel="noopener">Lihat Halaman Publik &#8599;</a></div></header>
+    <main id="view" tabindex="-1"></main>
+  </div>
+</div>
+
+<div class="ov" id="ov"></div>
+<aside class="drw" id="drw" role="dialog" aria-modal="true" aria-labelledby="drwT"></aside>
+<div id="mdl"></div>
+<div id="toasts" aria-live="polite"></div>
+<script src="js/admin.js"></script>
+</body>
+</html>
