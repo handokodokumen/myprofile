@@ -129,11 +129,14 @@
     var pw = $('#lgPw').value, btn = $('#lgBtn');
     if (!pw) { $('#lgE').textContent = 'Kata sandi wajib diisi.'; $('#lgF').classList.add('bad'); return; }
     btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Memeriksa…'; $('#lgF').classList.remove('bad');
-    MP.post('login', { password: pw }).then(function (res) {
+    MP.post('login', { password: pw, boot: 1 }).then(function (res) {
       if (!res.success) { $('#lgE').textContent = res.message; $('#lgF').classList.add('bad'); return; }
       S.token = res.data.token; MP.ls.set('mp_adm_t', S.token); MP.ls.set('mp_owner', 1);
       $('#lgPw').value = ''; showShell(); S.data = null; renderRoute();
-      bootFetch(true).then(function () { if (res.data.wajibGanti) forcePassword(); }).catch(function (e) { toast(e.message, 'er'); });
+      if (res.boot && res.boot.success) {                                  // login + data dalam 1 panggilan
+        S.data = res.boot.data; S.sig = res.boot.sig; persist(); renderRoute(true);
+        if (res.boot.data.wajibGanti) forcePassword();
+      } else bootFetch(true).then(function () { if (S.data && S.data.wajibGanti) forcePassword(); }).catch(function (e) { toast(e.message, 'er'); });
     }).catch(function (err) { $('#lgE').textContent = err.message; $('#lgF').classList.add('bad'); })
       .then(function () { btn.disabled = false; btn.textContent = 'Masuk'; });
   });
