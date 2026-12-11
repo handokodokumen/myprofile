@@ -89,11 +89,35 @@ section.s.alt { background: var(--alt); }
 @media (min-width: 1024px) { .hero { grid-template-columns: 7fr 5fr; } .photo-w { justify-content: flex-end; } }
 
 /* about */
-.about { display: grid; gap: 32px; align-items: start; }
-.about p { color: var(--muted); text-wrap: pretty; }
-.about .col { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
-.cards { display: grid; gap: 16px; }
+.about { display: grid; gap: 40px; align-items: start; }
+.about .col { display: flex; flex-direction: column; align-items: flex-start; gap: 0; min-width: 0; }
+.about .sh { margin-bottom: 24px; }
+.story { max-width: 62ch; }
+.story p { color: var(--muted); font-size: 16px; line-height: 28px; text-wrap: pretty; }
+.story p + p, .story .more p { margin-top: 16px; }
+.story .more { margin-top: 16px; }
+.story .lead { color: var(--text); font: 500 20px/32px var(--f-body); }
+.story .lead + p { margin-top: 20px; }
+.rm { margin-top: 20px; display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; cursor: pointer; font: 600 15px/24px var(--f-body); color: var(--primary-text); }
+.rm:hover { text-decoration: underline; text-underline-offset: 4px; }
+.pcard { background: var(--bg); border: 1px solid var(--outline); border-radius: var(--r-xl, 20px); padding: 20px 24px 24px; box-shadow: 0 8px 28px var(--shadow); min-width: 0; }
+.pcard h3 { font: 600 12px/16px var(--f-body); letter-spacing: .8px; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.pcard ul { list-style: none; margin: 0; padding: 0; }
+.pcard li { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--outline); min-width: 0; }
+.pcard li:last-child { border-bottom: 0; }
+.pcard li > div { min-width: 0; }
+.pcard small { display: block; font: 500 12px/16px var(--f-body); color: var(--muted); }
+.pcard li span:not(.ico-c), .pcard li a { display: block; font: 600 15px/22px var(--f-body); color: var(--text); overflow-wrap: anywhere; text-decoration: none; }
+.pcard li a:hover { color: var(--primary-text); text-decoration: underline; text-underline-offset: 3px; }
+.pcard .acts { display: grid; gap: 10px; margin-top: 8px; }
+.pcard .acts .btn { width: 100%; justify-content: center; }
 .card { background: var(--bg); border: 1px solid var(--outline); border-radius: var(--r-lg); padding: 16px; box-shadow: 0 4px 16px var(--shadow); }
+.ico-c { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--primary-soft); color: var(--primary-text); display: grid; place-items: center; }
+@media (min-width: 640px) { .pcard .acts { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1024px) { .about { grid-template-columns: 7fr 5fr; gap: 64px; } .pcard { position: sticky; top: 96px; } .pcard .acts { grid-template-columns: 1fr; } }
+@media print { .story .more[hidden] { display: block !important; } .pcard { box-shadow: none; position: static; } }
+
+/* (gaya .info lama dipertahankan untuk kompatibilitas) */
 .info { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
 .ico-c { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--primary-soft); color: var(--primary-text); display: grid; place-items: center; }
 .info small { display: block; font: 600 12px/16px var(--f-body); letter-spacing: .5px; text-transform: uppercase; color: var(--muted); }
