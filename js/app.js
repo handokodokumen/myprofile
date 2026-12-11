@@ -7,8 +7,8 @@
   /* ---------- teks antarmuka (id / en) ---------- */
   var T = {
     id: {
-      nav: { about: 'Tentang', experience: 'Pengalaman', skills: 'Keahlian', projects: 'Proyek', education: 'Pendidikan', certifications: 'Sertifikat', contact: 'Kontak' },
-      h: { about: ['Kenali ', 'saya'], experience: ['Pengalaman ', 'Kerja'], skills: ['Keahlian ', 'Teknis'], projects: ['Proyek ', 'Unggulan'], education: ['Pendidikan ', 'Saya'], certifications: ['Sertifi', 'kat'], contact: ['Mari Bekerja ', 'Bersama'] },
+      nav: { about: 'Tentang', gallery: 'Galeri', experience: 'Pengalaman', skills: 'Keahlian', projects: 'Proyek', education: 'Pendidikan', certifications: 'Sertifikat', contact: 'Kontak' },
+      h: { gallery: ['Galeri ', 'Foto'], about: ['Kenali ', 'saya'], experience: ['Pengalaman ', 'Kerja'], skills: ['Keahlian ', 'Teknis'], projects: ['Proyek ', 'Unggulan'], education: ['Pendidikan ', 'Saya'], certifications: ['Sertifi', 'kat'], contact: ['Mari Bekerja ', 'Bersama'] },
       sub: { skills: 'Alat, kerangka kerja, dan keahlian yang saya pakai sehari-hari.', projects: 'Pilihan karya yang pernah saya bangun.' },
       hi: 'Halo, saya ', avail: 'Terbuka untuk Peluang', viewProj: 'Lihat Proyek', contactMe: 'Hubungi Saya', dl: 'Unduh CV', moreAbout: 'Lihat Pengalaman',
       info: { nama: 'Nama', email: 'Email', lokasi: 'Lokasi', telepon: 'Telepon', pendidikan: 'Pendidikan', ipk: 'IPK / Nilai' },
@@ -20,8 +20,8 @@
       mon: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
     },
     en: {
-      nav: { about: 'About', experience: 'Experience', skills: 'Skills', projects: 'Projects', education: 'Education', certifications: 'Certifications', contact: 'Contact' },
-      h: { about: ['Get to know ', 'me'], experience: ['Work ', 'Experience'], skills: ['Technical ', 'Skills'], projects: ['Featured ', 'Projects'], education: ['My ', 'Education'], certifications: ['Certifi', 'cations'], contact: ["Let's Work ", 'Together'] },
+      nav: { about: 'About', gallery: 'Gallery', experience: 'Experience', skills: 'Skills', projects: 'Projects', education: 'Education', certifications: 'Certifications', contact: 'Contact' },
+      h: { gallery: ['Photo ', 'Gallery'], about: ['Get to know ', 'me'], experience: ['Work ', 'Experience'], skills: ['Technical ', 'Skills'], projects: ['Featured ', 'Projects'], education: ['My ', 'Education'], certifications: ['Certifi', 'cations'], contact: ["Let's Work ", 'Together'] },
       sub: { skills: 'Core tools, frameworks, and craft I use every day.', projects: 'Selected work I have built.' },
       hi: "Hi, I'm ", avail: 'Available for Opportunities', viewProj: 'View My Projects', contactMe: 'Contact Me', dl: 'Download CV', moreAbout: 'My Experience',
       info: { nama: 'Name', email: 'Email', lokasi: 'Location', telepon: 'Phone', pendidikan: 'Education', ipk: 'GPA / Score' },
@@ -55,7 +55,8 @@
     if (MP.safeUrl(p.linkedin)) links += '<a href="' + esc(MP.safeUrl(p.linkedin)) + '" target="_blank" rel="noopener" aria-label="LinkedIn">' + ic('linkedin', 16) + '</a>';
     if (MP.safeUrl(p.github)) links += '<a href="' + esc(MP.safeUrl(p.github)) + '" target="_blank" rel="noopener" aria-label="GitHub">' + ic('github', 16) + '</a>';
     if (p.email) links += '<a href="mailto:' + esc(p.email) + '" aria-label="Email">' + ic('mail', 16) + '</a>';
-    return '<section id="hero"><div class="wrap hero"><div class="hero-t">' +
+    var bg = MP.img(p.bg_url, 1600);
+    return '<section id="hero"' + (bg ? ' class="has-bg" style="--hero-bg:url(\'' + esc(bg) + '\')"' : '') + '><div class="wrap hero"><div class="hero-t">' +
       (p.tersedia === 'ya' ? '<span class="badge" role="status"><i></i>' + esc(x.avail) + '</span>' : '') +
       '<div><h1>' + esc(x.hi) + '<span class="hl">' + esc(p.nama) + '</span></h1><p class="role">' + esc(p.jabatan) + '</p></div>' +
       (p.ringkasan ? '<p class="sum">' + esc(p.ringkasan) + '</p>' : '') +
@@ -94,6 +95,18 @@
           '</div></article>';
       }).join('') + '</div></div></section>';
   }
+  function sGallery(d, cls) {
+    var g = d.galeri || [], x = t(), many = g.length > 1;
+    return '<section id="gallery" class="s ' + cls + ' no-print-sec"><div class="wrap">' + heading('gallery') + '<div class="gal" role="region" aria-roledescription="carousel" aria-label="' + esc(x.nav.gallery) + '">' +
+      '<div class="gtrack" tabindex="0">' + g.map(function (f, i) {
+        var u = MP.img(f.gambar, 1000);
+        return '<figure class="gs" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' / ' + g.length + '"><img src="' + esc(u) + '" alt="' + esc(f.keterangan || (x.nav.gallery + ' ' + (i + 1))) + '" loading="' + (i < 2 ? 'eager' : 'lazy') + '" decoding="async" draggable="false">' +
+          (f.keterangan ? '<figcaption>' + esc(f.keterangan) + '</figcaption>' : '') + '</figure>';
+      }).join('') + '</div>' +
+      (many ? '<button class="gnav gp" data-act="gprev" aria-label="Sebelumnya">' + ic('left', 20) + '</button><button class="gnav gn" data-act="gnext" aria-label="Berikutnya">' + ic('right', 20) + '</button>' +
+        '<div class="gdots" role="tablist">' + g.map(function (f, i) { return '<button role="tab" data-act="gdot" data-i="' + i + '" aria-label="' + (i + 1) + '"></button>'; }).join('') + '</div>' : '') +
+      '</div></div></section>';
+  }
   function sEdu(d, cls) {
     return '<section id="education" class="s ' + cls + '"><div class="wrap">' + heading('education') + '<div class="tl">' +
       d.pendidikan.map(function (e) { return '<div class="ti"><div class="yr">' + esc(e.tahun) + '</div><div class="bx"><div class="cd"><div><h3>' + esc(e.institusi) + '</h3>' + (e.jurusan ? '<p>' + esc(e.jurusan) + '</p>' : '') + '</div>' + (e.ipk ? '<span class="chip">' + esc(e.ipk) + '</span>' : '') + '</div></div></div>'; }).join('') + '</div></div></section>';
@@ -122,7 +135,7 @@
     var base = MP.theme.fromKonfigurasi(k);
     if (MP.theme.isValid(base)) { MP.ls.set('mp_theme', base); MP.theme.apply(MP.theme.variant(base, MP.ls.get('mp_variant'))); }
 
-    var order = [['about', sAbout, true], ['experience', sExp, d.pengalaman.length], ['skills', sSkills, d.keahlian.length], ['projects', sProj, d.proyek.length], ['education', sEdu, d.pendidikan.length], ['certifications', sCert, d.sertifikat.length]];
+    var order = [['about', sAbout, true], ['gallery', sGallery, (d.galeri || []).length], ['experience', sExp, d.pengalaman.length], ['skills', sSkills, d.keahlian.length], ['projects', sProj, d.proyek.length], ['education', sEdu, d.pendidikan.length], ['certifications', sCert, d.sertifikat.length]];
     var present = order.filter(function (o) { return o[2]; });
     var body = sHero(d) + present.map(function (o, i) { return o[1](d, i % 2 === 0 ? 'alt' : ''); }).join('') + sContact(d);
     var navKeys = present.map(function (o) { return o[0]; }).concat(['contact']);
@@ -138,7 +151,7 @@
       '<div class="rt"><button class="lnk" data-act="privacy">' + esc(x.privacy) + '</button><a class="up" href="#hero" aria-label="' + esc(x.top) + '">' + ic('arrowup', 20) + '</a></div></div></footer>' +
       '<dialog class="dlg" id="pv" aria-labelledby="pvT"><h2 id="pvT">' + esc(x.privacy) + '</h2><p>' + esc(k.privacy_text || '') + '</p><button class="btn btn-p" data-act="closepv">' + esc(x.close) + '</button></dialog>';
     var app = $('#app'); app.innerHTML = nav + '<main id="main">' + body + '</main>' + foot; app.removeAttribute('aria-busy');
-    meta(d); spy();
+    meta(d); spy(); initGal();
   }
 
   function meta(d) {
@@ -150,6 +163,35 @@
     s.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Person', name: p.nama, jobTitle: p.jabatan, description: desc, email: p.email ? 'mailto:' + p.email : undefined, address: p.lokasi || undefined,
       sameAs: [MP.safeUrl(p.linkedin), MP.safeUrl(p.github)].filter(Boolean) }).replace(/</g, '\\u003c');
     document.head.appendChild(s);
+  }
+
+  /* ---------- galeri: geser otomatis, jeda saat disentuh/diarahkan/tab tersembunyi/di luar layar ---------- */
+  var galTimer = null, galIO = null;
+  function galStep(tr, dir) {
+    var sl = tr.children, n = sl.length; if (n < 2) return;
+    var w = sl[0].getBoundingClientRect().width + (parseFloat(getComputedStyle(tr).columnGap) || 0), cur = Math.round(tr.scrollLeft / w), nx = cur + dir;
+    var max = Math.round((tr.scrollWidth - tr.clientWidth) / w);
+    if (nx > max) nx = 0; else if (nx < 0) nx = max;
+    tr.scrollTo({ left: nx * w, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  function galDots(tr) {
+    var dots = MP.$$('.gdots button', tr.parentNode), sl = tr.children; if (!dots.length) return;
+    var w = sl[0].getBoundingClientRect().width + (parseFloat(getComputedStyle(tr).columnGap) || 0), i = Math.min(Math.round(tr.scrollLeft / w), dots.length - 1);
+    dots.forEach(function (b, k) { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', k === i); });
+  }
+  function initGal() {
+    clearInterval(galTimer); if (galIO) galIO.disconnect();
+    var tr = $('.gtrack'); if (!tr) return;
+    var pause = false, visible = true, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    tr.addEventListener('scroll', function () { galDots(tr); }, { passive: true });
+    ['mouseenter', 'focusin', 'touchstart'].forEach(function (ev) { tr.parentNode.addEventListener(ev, function () { pause = true; }, { passive: true }); });
+    ['mouseleave', 'focusout'].forEach(function (ev) { tr.parentNode.addEventListener(ev, function () { pause = false; }); });
+    tr.parentNode.addEventListener('touchend', function () { setTimeout(function () { pause = false; }, 4000); }, { passive: true });
+    tr.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') { e.preventDefault(); galStep(tr, 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); galStep(tr, -1); } });
+    if ('IntersectionObserver' in window) { galIO = new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }, { threshold: .25 }); galIO.observe(tr); }
+    var cek = function () { tr.parentNode.classList.toggle('static', tr.scrollWidth <= tr.clientWidth + 2); };
+    cek(); addEventListener('resize', cek); galDots(tr);
+    if (!reduce && tr.children.length > 1) galTimer = setInterval(function () { if (!pause && visible && !document.hidden) galStep(tr, 1); }, 4500);
   }
 
   var io = null;
@@ -180,6 +222,8 @@
     if (!b) return;
     var act = b.getAttribute('data-act');
     if (act === 'dl') download();
+    else if (act === 'gprev' || act === 'gnext') galStep($('.gtrack'), act === 'gnext' ? 1 : -1);
+    else if (act === 'gdot') { var tr = $('.gtrack'), w = tr.children[0].getBoundingClientRect().width + (parseFloat(getComputedStyle(tr).columnGap) || 0); tr.scrollTo({ left: (+b.getAttribute('data-i')) * w, behavior: 'smooth' }); }
     else if (act === 'privacy') { var d = $('#pv'); d.showModal ? d.showModal() : d.setAttribute('open', ''); }
     else if (act === 'closepv') $('#pv').close();
     else if (act === 'mode') {
