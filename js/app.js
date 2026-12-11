@@ -10,7 +10,7 @@
       nav: { about: 'Tentang', gallery: 'Galeri', experience: 'Pengalaman', skills: 'Keahlian', projects: 'Proyek', education: 'Pendidikan', certifications: 'Sertifikat', contact: 'Kontak' },
       h: { gallery: ['Galeri ', 'Foto'], about: ['Kenali ', 'saya'], experience: ['Pengalaman ', 'Kerja'], skills: ['Keahlian ', 'Teknis'], projects: ['Proyek ', 'Unggulan'], education: ['Pendidikan ', 'Saya'], certifications: ['Sertifi', 'kat'], contact: ['Mari Bekerja ', 'Bersama'] },
       sub: { skills: 'Alat, kerangka kerja, dan keahlian yang saya pakai sehari-hari.', projects: 'Pilihan karya yang pernah saya bangun.' },
-      hi: 'Halo, saya ', avail: 'Terbuka untuk Peluang', viewProj: 'Lihat Proyek', contactMe: 'Hubungi Saya', dl: 'Unduh CV', moreAbout: 'Lihat Pengalaman',
+      hi: 'Halo, saya ', avail: 'Terbuka untuk Peluang', viewProj: 'Lihat Proyek', contactMe: 'Hubungi Saya', dl: 'Unduh CV', moreAbout: 'Lihat Pengalaman', readMore: 'Baca selengkapnya', readLess: 'Tampilkan lebih sedikit', glance: 'Informasi Singkat',
       info: { nama: 'Nama', email: 'Email', lokasi: 'Lokasi', telepon: 'Telepon', pendidikan: 'Pendidikan', ipk: 'IPK / Nilai' },
       demo: 'Live Demo', code: 'Lihat Kode', feat: 'Unggulan', now: 'Sekarang', cred: 'Lihat Kredensial',
       cta: 'Sedang mencari kolaborasi, proyek, atau peluang baru? Mari berdiskusi.', sendMail: 'Kirim Email', li: 'Hubungi via LinkedIn',
@@ -23,7 +23,7 @@
       nav: { about: 'About', gallery: 'Gallery', experience: 'Experience', skills: 'Skills', projects: 'Projects', education: 'Education', certifications: 'Certifications', contact: 'Contact' },
       h: { gallery: ['Photo ', 'Gallery'], about: ['Get to know ', 'me'], experience: ['Work ', 'Experience'], skills: ['Technical ', 'Skills'], projects: ['Featured ', 'Projects'], education: ['My ', 'Education'], certifications: ['Certifi', 'cations'], contact: ["Let's Work ", 'Together'] },
       sub: { skills: 'Core tools, frameworks, and craft I use every day.', projects: 'Selected work I have built.' },
-      hi: "Hi, I'm ", avail: 'Available for Opportunities', viewProj: 'View My Projects', contactMe: 'Contact Me', dl: 'Download CV', moreAbout: 'My Experience',
+      hi: "Hi, I'm ", avail: 'Available for Opportunities', viewProj: 'View My Projects', contactMe: 'Contact Me', dl: 'Download CV', moreAbout: 'My Experience', readMore: 'Read more', readLess: 'Show less', glance: 'At a Glance',
       info: { nama: 'Name', email: 'Email', lokasi: 'Location', telepon: 'Phone', pendidikan: 'Education', ipk: 'GPA / Score' },
       demo: 'Live Demo', code: 'View Code', feat: 'Featured', now: 'Present', cred: 'View Credential',
       cta: "Looking for collaboration, a project, or a new opportunity? Let's talk.", sendMail: 'Send Email', li: 'Connect on LinkedIn',
@@ -71,12 +71,23 @@
       (p.stat_angka ? '<div class="stat"><span class="ico">' + ic('award', 20) + '</span><div><b>' + esc(p.stat_angka) + '</b><small>' + esc(p.stat_teks) + '</small></div></div>' : '') +
       '</div></div></div></section>';
   }
+  function infoRow(icon, label, val, href) {
+    if (!val) return '';
+    var v = href ? '<a href="' + esc(href) + '">' + esc(val) + '</a>' : '<span>' + esc(val) + '</span>';
+    return '<li><span class="ico-c">' + ic(icon, 20) + '</span><div><small>' + esc(label) + '</small>' + v + '</div></li>';
+  }
   function sAbout(d, cls) {
-    var p = d.profil, ed = d.pendidikan[0], x = t();
-    return '<section id="about" class="s ' + cls + '"><div class="wrap about"><div class="col">' + heading('about') + paras(p.tentang) +
-      (d.pengalaman.length ? '<a class="btn btn-s no-print" href="#experience">' + esc(x.moreAbout) + '</a>' : '') + '</div><div class="cards">' +
-      infoCard('user', x.info.nama, p.nama) + infoCard('mail', x.info.email, p.email) + infoCard('pin', x.info.lokasi, p.lokasi) + infoCard('phone', x.info.telepon, p.telepon) +
-      infoCard('book', x.info.pendidikan, ed ? [ed.jurusan, ed.institusi].filter(Boolean).join(', ') : '') + infoCard('star', x.info.ipk, ed && ed.ipk) + '</div></div></section>';
+    var p = d.profil, ed = d.pendidikan[0], x = t(), c = String(p.tentang || '').split(/\n\s*\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+    var lead = c[0] || '', rest = c.slice(1), tampil = rest.slice(0, 1), sisa = rest.slice(1);
+    var tel = String(p.telepon || '').replace(/[^\d+]/g, '');
+    var rows = infoRow('user', x.info.nama, p.nama) + infoRow('mail', x.info.email, p.email, p.email ? 'mailto:' + p.email : '') + infoRow('phone', x.info.telepon, p.telepon, tel ? 'tel:' + tel : '') +
+      infoRow('pin', x.info.lokasi, p.lokasi) + infoRow('book', x.info.pendidikan, ed ? [ed.jurusan, ed.institusi].filter(Boolean).join(', ') : '') + infoRow('star', x.info.ipk, ed && ed.ipk);
+    return '<section id="about" class="s ' + cls + '"><div class="wrap about"><div class="col">' + heading('about') +
+      '<div class="story">' + (lead ? '<p class="lead">' + esc(lead) + '</p>' : '') + tampil.map(function (s) { return '<p>' + esc(s) + '</p>'; }).join('') +
+      (sisa.length ? '<div class="more" id="aboutMore" hidden>' + sisa.map(function (s) { return '<p>' + esc(s) + '</p>'; }).join('') + '</div>' +
+        '<button class="rm no-print" type="button" data-act="aboutmore" aria-expanded="false" aria-controls="aboutMore">' + esc(x.readMore) + ic('down', 16) + '</button>' : '') + '</div></div>' +
+      '<aside class="pcard" aria-label="' + esc(x.glance) + '"><h3>' + esc(x.glance) + '</h3><ul>' + rows + '</ul>' +
+      '<div class="acts no-print"><a class="btn btn-p" href="#contact">' + esc(x.contactMe) + '</a>' + (d.pengalaman.length ? '<a class="btn btn-s" href="#experience">' + esc(x.moreAbout) + '</a>' : '') + '</div></aside></div></section>';
   }
   function sExp(d, cls) {
     return '<section id="experience" class="s ' + cls + '"><div class="wrap">' + heading('experience') + '<div class="tl">' +
@@ -225,6 +236,10 @@
     if (!b) return;
     var act = b.getAttribute('data-act');
     if (act === 'dl') download();
+    else if (act === 'aboutmore') {
+      var mo = $('#aboutMore'), open = mo.hidden; mo.hidden = !open; b.setAttribute('aria-expanded', open);
+      b.innerHTML = esc(open ? t().readLess : t().readMore) + ic(open ? 'up' : 'down', 16);
+    }
     else if (act === 'gprev' || act === 'gnext') galStep($('.gtrack'), act === 'gnext' ? 1 : -1);
     else if (act === 'gdot') { var tr = $('.gtrack'), w = tr.children[0].getBoundingClientRect().width + (parseFloat(getComputedStyle(tr).columnGap) || 0); tr.scrollTo({ left: (+b.getAttribute('data-i')) * w, behavior: 'smooth' }); }
     else if (act === 'privacy') { var d = $('#pv'); d.showModal ? d.showModal() : d.setAttribute('open', ''); }
