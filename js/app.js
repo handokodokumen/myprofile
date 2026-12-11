@@ -10,7 +10,7 @@
       nav: { about: 'Tentang', gallery: 'Galeri', experience: 'Pengalaman', skills: 'Keahlian', projects: 'Proyek', education: 'Pendidikan', certifications: 'Sertifikat', contact: 'Kontak' },
       h: { gallery: ['Galeri ', 'Foto'], about: ['Kenali ', 'saya'], experience: ['Pengalaman ', 'Kerja'], skills: ['Keahlian ', 'Teknis'], projects: ['Proyek ', 'Unggulan'], education: ['Pendidikan ', 'Saya'], certifications: ['Sertifi', 'kat'], contact: ['Mari Bekerja ', 'Bersama'] },
       sub: { skills: 'Alat, kerangka kerja, dan keahlian yang saya pakai sehari-hari.', projects: 'Pilihan karya yang pernah saya bangun.' },
-      hi: 'Halo, saya ', avail: 'Terbuka untuk Peluang', viewProj: 'Lihat Proyek', contactMe: 'Hubungi Saya', dl: 'Unduh CV', moreAbout: 'Lihat Pengalaman', readMore: 'Baca selengkapnya', readLess: 'Tampilkan lebih sedikit', glance: 'Informasi Singkat',
+      hi: 'Halo, saya ', avail: 'Terbuka untuk Peluang', viewProj: 'Lihat Proyek', contactMe: 'Hubungi Saya', dl: 'Unduh CV', moreAbout: 'Lihat Pengalaman', readMore: 'Baca selengkapnya', readLess: 'Tampilkan lebih sedikit', glance: 'Informasi Singkat', pr: { yrs: 'Tahun Pengalaman', pos: 'Posisi', crt: 'Sertifikasi', prj: 'Proyek', contact: 'Kontak', sum: 'Ringkasan Profil', exp: 'Pengalaman Kerja', edu: 'Pendidikan', skills: 'Keahlian', cert: 'Sertifikasi', proj: 'Proyek', now: 'Sekarang', gpa: 'IPK' },
       info: { nama: 'Nama', email: 'Email', lokasi: 'Lokasi', telepon: 'Telepon', pendidikan: 'Pendidikan', ipk: 'IPK / Nilai' },
       demo: 'Live Demo', code: 'Lihat Kode', feat: 'Unggulan', now: 'Sekarang', cred: 'Lihat Kredensial',
       cta: 'Sedang mencari kolaborasi, proyek, atau peluang baru? Mari berdiskusi.', sendMail: 'Kirim Email', li: 'Hubungi via LinkedIn',
@@ -23,7 +23,7 @@
       nav: { about: 'About', gallery: 'Gallery', experience: 'Experience', skills: 'Skills', projects: 'Projects', education: 'Education', certifications: 'Certifications', contact: 'Contact' },
       h: { gallery: ['Photo ', 'Gallery'], about: ['Get to know ', 'me'], experience: ['Work ', 'Experience'], skills: ['Technical ', 'Skills'], projects: ['Featured ', 'Projects'], education: ['My ', 'Education'], certifications: ['Certifi', 'cations'], contact: ["Let's Work ", 'Together'] },
       sub: { skills: 'Core tools, frameworks, and craft I use every day.', projects: 'Selected work I have built.' },
-      hi: "Hi, I'm ", avail: 'Available for Opportunities', viewProj: 'View My Projects', contactMe: 'Contact Me', dl: 'Download CV', moreAbout: 'My Experience', readMore: 'Read more', readLess: 'Show less', glance: 'At a Glance',
+      hi: "Hi, I'm ", avail: 'Available for Opportunities', viewProj: 'View My Projects', contactMe: 'Contact Me', dl: 'Download CV', moreAbout: 'My Experience', readMore: 'Read more', readLess: 'Show less', glance: 'At a Glance', pr: { yrs: 'Years Experience', pos: 'Roles', crt: 'Certifications', prj: 'Projects', contact: 'Contact', sum: 'Profile Summary', exp: 'Work Experience', edu: 'Education', skills: 'Skills', cert: 'Certifications', proj: 'Projects', now: 'Present', gpa: 'GPA' },
       info: { nama: 'Name', email: 'Email', lokasi: 'Location', telepon: 'Phone', pendidikan: 'Education', ipk: 'GPA / Score' },
       demo: 'Live Demo', code: 'View Code', feat: 'Featured', now: 'Present', cred: 'View Credential',
       cta: "Looking for collaboration, a project, or a new opportunity? Let's talk.", sendMail: 'Send Email', li: 'Connect on LinkedIn',
@@ -175,7 +175,7 @@
       '<div class="rt"><button class="lnk" data-act="privacy">' + esc(x.privacy) + '</button><a class="up" href="#hero" aria-label="' + esc(x.top) + '">' + ic('arrowup', 20) + '</a></div></div></footer>' +
       '<dialog class="dlg" id="pv" aria-labelledby="pvT"><h2 id="pvT">' + esc(x.privacy) + '</h2><p>' + esc(k.privacy_text || '') + '</p><button class="btn btn-p" data-act="closepv">' + esc(x.close) + '</button></dialog>';
     var app = $('#app'); app.innerHTML = nav + '<main id="main">' + body + '</main>' + foot; app.removeAttribute('aria-busy');
-    meta(d); spy(); initGal();
+    meta(d); spy(); initGal(); mountPrint(d);
   }
 
   function meta(d) {
@@ -231,6 +231,102 @@
   /* ---------- interaksi (delegasi: satu pendengar, tetap berlaku setelah render ulang) ---------- */
   var tt;
   function toast(m) { var e = $('#toast'); e.textContent = m; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { e.classList.remove('on'); }, 2400); }
+  /* ---------- CV cetak: tata letak A4 khusus (hanya tampil saat dicetak / disimpan sebagai PDF) ---------- */
+  function cvModern(d) {
+    var p = d.profil, x = t().pr;
+    var px = Math.min(100, Math.max(0, parseInt(p.foto_x, 10))), py = Math.min(100, Math.max(0, parseInt(p.foto_y, 10)));
+    if (isNaN(px)) px = 50; if (isNaN(py)) py = 20;
+    var foto = MP.img(p.foto_url, 500);
+    var bersih = function (u) { return String(u || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''); };
+    var kon = [['@', p.email], ['☎', p.telepon], ['⌖', p.lokasi], ['in', bersih(p.linkedin)], ['</>', bersih(p.github)]].filter(function (k) { return k[1]; })
+      .map(function (k) { return '<li><i>' + esc(k[0]) + '</i><span>' + esc(k[1]) + '</span></li>'; }).join('');
+    var ring = p.ringkasan || String(p.tentang || '').split(/\n\s*\n/)[0] || '';
+    var side = function (h, body) { return body ? '<section class="cvb"><h2>' + esc(h) + '</h2>' + body + '</section>' : ''; };
+    var main = function (h, body) { return body ? '<section class="cvs"><h2>' + esc(h) + '</h2>' + body + '</section>' : ''; };
+    var exp = d.pengalaman.map(function (e) {
+      return '<article class="cve"><div class="cvh"><b>' + esc(e.posisi) + '</b><time>' + esc(periode(e.mulai, e.selesai)) + '</time></div><div class="cvo">' + esc(e.perusahaan) + '</div>' + rich(e.deskripsi) + '</article>';
+    }).join('');
+    var pj = d.proyek.map(function (r) {
+      return '<article class="cve"><div class="cvh"><b>' + esc(r.judul) + '</b><time>' + esc(r.tahun) + '</time></div>' + (r.tag ? '<div class="cvo">' + esc(r.tag) + '</div>' : '') + (r.deskripsi ? '<p>' + esc(r.deskripsi) + '</p>' : '') + '</article>';
+    }).join('');
+    var edu = d.pendidikan.map(function (e) {
+      return '<div class="cvq"><b>' + esc(e.institusi) + '</b>' + (e.jurusan ? '<span>' + esc(e.jurusan) + '</span>' : '') + '<small>' + esc(e.tahun) + (e.ipk ? ' · ' + esc(x.gpa) + ' ' + esc(e.ipk) : '') + '</small></div>';
+    }).join('');
+    var sk = d.keahlian.length ? '<ul class="cvsk">' + d.keahlian.map(function (k) { return '<li>' + esc(k.nama) + '</li>'; }).join('') + '</ul>' : '';
+    var ce = d.sertifikat.map(function (c) {
+      return '<div class="cvq"><b>' + esc(c.nama) + '</b>' + (c.penerbit ? '<span>' + esc(c.penerbit) + '</span>' : '') + (c.tahun ? '<small>' + esc(c.tahun) + '</small>' : '') + '</div>';
+    }).join('');
+    var sp = '<tr><td><div class="cvsp"></div></td></tr>';
+    return '<div id="cvprint" class="t-modern" aria-hidden="true"><div class="cvbg"></div><table class="cvt"><thead>' + sp + '</thead><tfoot>' + sp + '</tfoot><tbody><tr><td><div class="cvx">' +
+      '<aside class="cvside">' + (foto ? '<img class="cvph" src="' + esc(foto) + '" alt="" style="object-position:' + px + '% ' + py + '%">' : '') +
+      side(x.contact, kon ? '<ul class="cvk">' + kon + '</ul>' : '') + side(x.skills, sk) + side(x.edu, edu) + side(x.cert, ce) + '</aside>' +
+      '<div class="cvmain"><header class="cvhd"><h1>' + esc(p.nama) + '</h1><p class="cvjob">' + esc(p.jabatan) + '</p></header>' +
+      main(x.sum, ring ? '<p class="cvsum">' + esc(ring) + '</p>' : '') + main(x.exp, exp) + main(x.proj, pj) + '</div>' +
+      '</div></td></tr></tbody></table></div>';
+  }
+  /* data bersama untuk model Klasik & Kreatif */
+  function cvBase(d) {
+    var p = d.profil, x = t().pr;
+    var bersih = function (u) { return String(u || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''); };
+    var ring = p.ringkasan || String(p.tentang || '').split(/\n\s*\n/)[0] || '';
+    var kontak = [p.email, p.telepon, p.lokasi, bersih(p.linkedin), bersih(p.github)].filter(Boolean);
+    var px = Math.min(100, Math.max(0, parseInt(p.foto_x, 10))), py = Math.min(100, Math.max(0, parseInt(p.foto_y, 10)));
+    if (isNaN(px)) px = 50; if (isNaN(py)) py = 20;
+    var thn = d.pengalaman.map(function (e) { return parseInt(String(e.mulai || '').slice(0, 4), 10); }).filter(function (n) { return n > 1950; });
+    var yrs = thn.length ? Math.max(1, new Date().getFullYear() - Math.min.apply(null, thn)) : 0;
+    return { p: p, x: x, ring: ring, kontak: kontak, foto: MP.img(p.foto_url, 500), pos: px + '% ' + py + '%', yrs: yrs };
+  }
+  var cvSp = '<tr><td><div class="cvsp"></div></td></tr>';
+  function cvWrap(cls, inner) { return '<div id="cvprint" class="' + cls + '" aria-hidden="true"><table class="cvt"><thead>' + cvSp + '</thead><tfoot>' + cvSp + '</tfoot><tbody><tr><td>' + inner + '</td></tr></tbody></table></div>'; }
+
+  /* Model KLASIK: satu kolom, tanpa hiasan, mudah dibaca HRD dan sistem ATS */
+  function cvKlasik(d) {
+    var b = cvBase(d), p = b.p, x = b.x;
+    var sec = function (h, body) { return body ? '<section class="kls"><h2>' + esc(h) + '</h2>' + body + '</section>' : ''; };
+    var exp = d.pengalaman.map(function (e) {
+      return '<article class="kle"><div class="klh"><span><b>' + esc(e.posisi) + '</b>, ' + esc(e.perusahaan) + '</span><time>' + esc(periode(e.mulai, e.selesai)) + '</time></div>' + rich(e.deskripsi) + '</article>';
+    }).join('');
+    var edu = d.pendidikan.map(function (e) {
+      return '<article class="kle"><div class="klh"><span><b>' + esc(e.institusi) + '</b>' + (e.jurusan ? ', ' + esc(e.jurusan) : '') + (e.ipk ? ' — ' + esc(x.gpa) + ' ' + esc(e.ipk) : '') + '</span><time>' + esc(e.tahun) + '</time></div></article>';
+    }).join('');
+    var sk = d.keahlian.length ? '<p class="klsk">' + d.keahlian.map(function (k) { return esc(k.nama); }).join('  •  ') + '</p>' : '';
+    var ce = d.sertifikat.map(function (c) { return '<li><b>' + esc(c.nama) + '</b>' + (c.penerbit ? ', ' + esc(c.penerbit) : '') + (c.tahun ? ' (' + esc(c.tahun) + ')' : '') + '</li>'; }).join('');
+    var pj = d.proyek.map(function (r) { return '<article class="kle"><div class="klh"><span><b>' + esc(r.judul) + '</b>' + (r.tag ? ' — ' + esc(r.tag) : '') + '</span><time>' + esc(r.tahun) + '</time></div>' + (r.deskripsi ? '<p>' + esc(r.deskripsi) + '</p>' : '') + '</article>'; }).join('');
+    return cvWrap('t-klasik', '<div class="klx"><header class="klhd"><h1>' + esc(p.nama) + '</h1><p class="kljob">' + esc(p.jabatan) + '</p><p class="klct">' + b.kontak.map(esc).join('  |  ') + '</p></header>' +
+      sec(x.sum, b.ring ? '<p class="klsum">' + esc(b.ring) + '</p>' : '') + sec(x.exp, exp) + sec(x.edu, edu) + sec(x.skills, sk) + sec(x.cert, ce ? '<ul class="klce">' + ce + '</ul>' : '') + sec(x.proj, pj) + '</div>');
+  }
+
+  /* Model KREATIF: pita judul penuh, foto bulat, angka sorotan, bar keahlian, garis waktu */
+  function cvKreatif(d) {
+    var b = cvBase(d), p = b.p, x = b.x;
+    var sec = function (h, body) { return body ? '<section class="krs"><h2><i></i>' + esc(h) + '</h2>' + body + '</section>' : ''; };
+    var stat = function (n, l) { return '<div><b>' + esc(n) + '</b><span>' + esc(l) + '</span></div>'; };
+    var stats = '<div class="krst">' + (b.yrs ? stat(b.yrs + '+', x.yrs) : '') + stat(d.pengalaman.length, x.pos) + (d.proyek.length ? stat(d.proyek.length, x.prj) : '') + (d.sertifikat.length ? stat(d.sertifikat.length, x.crt) : '') + '</div>';
+    var exp = d.pengalaman.map(function (e) {
+      return '<article class="kre"><div class="krh"><b>' + esc(e.posisi) + '</b><time>' + esc(periode(e.mulai, e.selesai)) + '</time></div><div class="kro">' + esc(e.perusahaan) + '</div>' + rich(e.deskripsi) + '</article>';
+    }).join('');
+    var sk = d.keahlian.length ? '<ul class="krsk">' + d.keahlian.map(function (k) {
+      var lv = Math.min(5, Math.max(0, parseInt(k.level, 10) || 3)), dots = '';
+      for (var i = 1; i <= 5; i++) dots += '<u class="' + (i <= lv ? 'on' : '') + '"></u>';
+      return '<li><span>' + esc(k.nama) + '</span><em>' + dots + '</em></li>';
+    }).join('') + '</ul>' : '';
+    var edu = d.pendidikan.map(function (e) { return '<div class="krq"><b>' + esc(e.institusi) + '</b>' + (e.jurusan ? '<span>' + esc(e.jurusan) + '</span>' : '') + '<small>' + esc(e.tahun) + (e.ipk ? ' · ' + esc(x.gpa) + ' ' + esc(e.ipk) : '') + '</small></div>'; }).join('');
+    var ce = d.sertifikat.map(function (c) { return '<div class="krq"><b>' + esc(c.nama) + '</b><span>' + esc(c.penerbit || '') + (c.tahun ? (c.penerbit ? ' · ' : '') + esc(c.tahun) : '') + '</span></div>'; }).join('');
+    var pj = d.proyek.map(function (r) { return '<div class="krq"><b>' + esc(r.judul) + (r.tahun ? ' <small>' + esc(r.tahun) + '</small>' : '') + '</b>' + (r.tag ? '<span class="krtag">' + esc(r.tag) + '</span>' : '') + (r.deskripsi ? '<span>' + esc(r.deskripsi) + '</span>' : '') + '</div>'; }).join('');
+    var ini = String(p.nama || '?').trim().charAt(0).toUpperCase();
+    return cvWrap('t-kreatif', '<header class="krhd"><div class="krid"><h1>' + esc(p.nama) + '</h1><p class="krjob">' + esc(p.jabatan) + '</p><ul class="krct">' + b.kontak.map(function (k) { return '<li>' + esc(k) + '</li>'; }).join('') + '</ul></div>' +
+      (b.foto ? '<img class="krph" src="' + esc(b.foto) + '" alt="" style="object-position:' + b.pos + '">' : '<div class="krph krin">' + esc(ini) + '</div>') + '</header>' +
+      '<div class="krbd">' + stats + sec(x.sum, b.ring ? '<p class="krsum">' + esc(b.ring) + '</p>' : '') + sec(x.exp, exp) +
+      '<div class="krgrid"><div>' + sec(x.skills, sk) + sec(x.edu, edu) + '</div><div>' + sec(x.cert, ce) + sec(x.proj, pj) + '</div></div></div>');
+  }
+  function cvPrint(d) {
+    var m = String((d.profil || {}).cv_template || '').toLowerCase();
+    return m === 'klasik' ? cvKlasik(d) : m === 'kreatif' ? cvKreatif(d) : cvModern(d);
+  }
+  function mountPrint(d) { var o = document.getElementById('cvprint'); if (o) o.remove(); document.body.insertAdjacentHTML('beforeend', cvPrint(d)); }
+  var judulAsli = document.title;
+  window.addEventListener('beforeprint', function () { judulAsli = document.title; if (cur) document.title = 'CV - ' + cur.profil.nama; });   // nama berkas PDF yang disarankan browser
+  window.addEventListener('afterprint', function () { document.title = judulAsli; });
   function download() {
     var u = MP.safeUrl(cur && cur.konfigurasi.pdf_url);
     MP.track('download');
