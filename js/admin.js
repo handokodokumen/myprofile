@@ -23,7 +23,7 @@
     Pengalaman: { noun: 'pengalaman', fields: [
       { k: 'perusahaan', l: 'Perusahaan', req: 1, max: 100 }, { k: 'posisi', l: 'Posisi', req: 1, max: 100 },
       { k: 'mulai', l: 'Mulai', type: 'month', req: 1 }, { k: 'selesai', l: 'Selesai', type: 'month', hint: 'Kosongkan jika masih berjalan.' },
-      { k: 'deskripsi', l: 'Deskripsi', type: 'textarea', max: 1500 }],
+      { k: 'deskripsi', l: 'Deskripsi / tugas utama', type: 'textarea', max: 2000, rows: 8, hint: 'Satu poin per baris (awali dengan - atau •). Baris pertama tanpa tanda dipakai sebagai kalimat pembuka, mis. "Penempatan: …".' }],
       title: function (r) { return r.posisi; }, sub: function (r) { return r.perusahaan; }, meta: function (r) { return bln(r.mulai) + ' – ' + (r.selesai ? bln(r.selesai) : 'Sekarang'); } },
     Pendidikan: { noun: 'pendidikan', fields: [
       { k: 'institusi', l: 'Institusi', req: 1, max: 120 }, { k: 'jurusan', l: 'Jurusan / Gelar', max: 160 },
@@ -445,7 +445,9 @@
   /* ---------- aksi entitas ---------- */
   function openEntity(ent, id) {
     var E = ENT[ent], rows = S.data[KEYS[ent]], row = id ? rows.filter(function (r) { return r.id === id; })[0] : null, isNew = !row;
-    var base = row || {}; if (isNew && ent === 'Keahlian') base = { level: '3', ikon: 'code' };
+    var base = row || {};
+    if (ent === 'Pengalaman' && base.deskripsi) base = Object.assign({}, base, { deskripsi: String(base.deskripsi).replace(/\s*•\s*/g, '\n• ').replace(/^\n/, '') });   // data lama satu paragraf → satu poin per baris
+    if (isNew && ent === 'Keahlian') base = { level: '3', ikon: 'code' };
     openDrawer('<form id="ef" novalidate style="display:contents"><header><h2 id="drwT">' + (isNew ? 'Tambah ' : 'Ubah ') + E.noun + '</h2><button type="button" class="ib" data-act="dclose" aria-label="Tutup">' + ic('x', 18) + '</button></header>' +
       '<div class="bd">' + E.fields.map(function (f) { return fld(f, base[f.k]); }).join('') + '</div><footer><button type="button" class="btn btn-o" data-act="dclose">Batal</button><button type="submit" class="btn btn-p">Simpan</button></footer></form>');
     var form = $('#ef'), orig = JSON.stringify(collect(form, E.fields));
