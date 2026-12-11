@@ -227,3 +227,7 @@ dialog.dlg h2 { font-size: 20px; margin-bottom: 12px; } dialog.dlg p { color: va
 .gal.static .gnav, .gal.static .gdots { display: none; }
 @media (prefers-reduced-motion: reduce) { .gdots button { transition: none; } }
 @media print { #gallery { display: none !important; } #hero.has-bg { background: #fff !important; } #hero.has-bg::after { display: none; } }
+
+.photo.potret .pf { aspect-ratio: 4 / 5; }
+.photo.potret { width: 260px; }
+@media (min-width: 768px) { .photo.potret { width: 300px; } }
