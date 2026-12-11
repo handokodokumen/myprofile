@@ -46,7 +46,9 @@
     { k: 'gambar', l: 'Foto', type: 'image', w: 1400, req: 1 }, { k: 'keterangan', l: 'Keterangan (opsional)', max: 120 }],
     title: function (r) { return r.keterangan || 'Foto tanpa keterangan'; }, sub: function () { return ''; }, meta: function () { return ''; } };
   var PROFIL = [
-    { k: 'foto_url', l: 'Foto profil', type: 'image', w: 900, full: 1 }, { k: 'bg_url', l: 'Foto latar bagian atas (opsional)', type: 'image', w: 1600, full: 1, hint: 'Tampil samar di belakang judul. Kosongkan untuk memakai latar polos.' }, { k: 'nama', l: 'Nama lengkap', req: 1, max: 80 }, { k: 'jabatan', l: 'Jabatan target', req: 1, max: 120 },
+    { k: 'foto_url', l: 'Foto profil', type: 'image', w: 900, full: 1 }, { k: 'foto_bentuk', l: 'Bentuk bingkai foto', type: 'select', opts: [['persegi', 'Persegi'], ['potret', 'Potret (lebih tinggi, kepala tidak terpotong)']] },
+    { k: 'foto_x', l: 'Geser foto: kiri ↔ kanan', type: 'range', def: 50 }, { k: 'foto_y', l: 'Geser foto: atas ↔ bawah', type: 'range', def: 20 }, { k: 'fprev', l: '', type: 'fprev', full: 1 },
+    { k: 'bg_url', l: 'Foto latar bagian atas (opsional)', type: 'image', w: 1600, full: 1, hint: 'Tampil samar di belakang judul. Kosongkan untuk memakai latar polos.' }, { k: 'nama', l: 'Nama lengkap', req: 1, max: 80 }, { k: 'jabatan', l: 'Jabatan target', req: 1, max: 120 },
     { k: 'ringkasan', l: 'Ringkasan singkat (hero)', type: 'textarea', max: 400, rows: 3, full: 1 }, { k: 'tentang', l: 'Tentang saya', type: 'textarea', max: 2000, rows: 6, full: 1, hint: 'Pisahkan paragraf dengan satu baris kosong.' },
     { k: 'lokasi', l: 'Lokasi', max: 80 }, { k: 'email', l: 'Email', type: 'email', req: 1, max: 120 }, { k: 'telepon', l: 'Telepon', max: 30 },
     { k: 'linkedin', l: 'Tautan LinkedIn', type: 'url' }, { k: 'github', l: 'Tautan GitHub', type: 'url' },
@@ -158,6 +160,8 @@
       case 'email': inner = '<input id="' + cid + '" data-k="' + f.k + '" type="email" value="' + esc(v) + '" autocomplete="off">'; break;
       case 'level': inner = '<select id="' + cid + '" data-k="' + f.k + '">' + LVL.map(function (n, i) { return '<option value="' + (i + 1) + '"' + (String(v || 3) === String(i + 1) ? ' selected' : '') + '>' + (i + 1) + ' — ' + n + '</option>'; }).join('') + '</select>'; break;
       case 'select': inner = '<select id="' + cid + '" data-k="' + f.k + '">' + f.opts.map(function (o) { return '<option value="' + o[0] + '"' + (v === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>'; break;
+      case 'range': return '<div class="fld" data-f="' + f.k + '"><label for="' + cid + '">' + esc(f.l) + ' <b class="rv">' + esc(v === '' ? f.def : v) + '%</b></label><input id="' + cid + '" data-k="' + f.k + '" type="range" min="0" max="100" step="1" value="' + esc(v === '' ? f.def : v) + '"></div>';
+      case 'fprev': return '<div class="fld" data-f="fprev" style="grid-column:1/-1"><span class="lbl">Pratinjau bingkai di CV</span><div id="fprev" style="width:150px;border:2px solid #F5B800;border-radius:14px;overflow:hidden;background:#eee;aspect-ratio:1"><img alt="" style="width:100%;height:100%;object-fit:cover;display:block"></div></div>';
       case 'check': return '<div class="fld" data-f="' + f.k + '"><label class="sw"><input type="checkbox" data-k="' + f.k + '"' + (v === 'ya' ? ' checked' : '') + '><span class="tr"></span><span>' + esc(f.l) + '</span></label></div>';
       case 'icon': return '<div class="fld" data-f="' + f.k + '"><span class="lbl">' + esc(f.l) + '</span><div class="icons" role="radiogroup" aria-label="' + esc(f.l) + '">' + MP.ICONS.map(function (n) { return '<label title="' + n + '"><input type="radio" name="ikon" data-k="' + f.k + '" value="' + n + '"' + ((v || 'code') === n ? ' checked' : '') + '><span>' + ic(n, 20) + '</span></label>'; }).join('') + '</div></div>';
       case 'image': return '<div class="fld" data-f="' + f.k + '"' + (f.full ? ' style="grid-column:1/-1"' : '') + '><span class="lbl">' + esc(f.l) + req + '</span>' + dropzone(f.k, v, f.w) + hint + (f.k !== 'foto_url' && f.k !== 'bg_url' ? '<small class="e" role="alert"></small>' : '') + '</div>';
@@ -175,6 +179,7 @@
     var o = {};
     fields.forEach(function (f) {
       var t = f.type || 'text';
+      if (t === 'fprev') return;
       if (t === 'check') { var c = $('input[data-k="' + f.k + '"]', root); o[f.k] = c && c.checked ? 'ya' : 'tidak'; }
       else if (t === 'icon') { var r = $('input[data-k="' + f.k + '"]:checked', root); o[f.k] = r ? r.value : 'code'; }
       else { var e = $('[data-k="' + f.k + '"]', root); o[f.k] = e ? String(e.value).trim() : ''; }
@@ -399,6 +404,7 @@
     }
     view.innerHTML = html;
     if (S.route === 'theme') updateThemeUI(true);
+    if (S.route === 'profile') { bindFprev($('#pf')); }
     if (S.route === 'profile') bindDirty($('#pf'), PROFIL, S.data.profil, $('#pfSave'));
     if (S.route === 'settings') bindDirty($('#cf'), KONF, S.data.konfigurasi, $('#cfSave'));
     if (keepScroll) window.scrollTo(0, y); else { window.scrollTo(0, 0); view.focus({ preventScroll: true }); }
@@ -411,6 +417,18 @@
     var base = JSON.stringify(collect(form, fields));
     var chk = function () { btn.disabled = JSON.stringify(collect(form, fields)) === base; };
     form.addEventListener('input', chk); form.addEventListener('change', chk);
+  }
+  /** Pratinjau bingkai foto profil: ikut bergeser saat slider/bentuk/foto diubah. */
+  function bindFprev(form) {
+    var box = $('#fprev', form), img = box && $('img', box);
+    var upd = function () {
+      var v = function (k) { var e = $('[data-k="' + k + '"]', form); return e ? e.value : ''; };
+      var src = MP.img(v('foto_url'), 400); if (src) img.src = src; img.style.visibility = src ? 'visible' : 'hidden';
+      img.style.objectPosition = (v('foto_x') || 50) + '% ' + (v('foto_y') || 20) + '%';
+      box.style.aspectRatio = v('foto_bentuk') === 'potret' ? '4 / 5' : '1';
+      $$('.rv', form).forEach(function (b) { var r = b.closest('.fld').querySelector('input[type=range]'); b.textContent = r.value + '%'; });
+    };
+    form.addEventListener('input', upd); form.addEventListener('change', upd); upd();
   }
   function applyKv(sheet, fields, form) {
     var vals = collect(form, fields), er = validate(fields, vals);
