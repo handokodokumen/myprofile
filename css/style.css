@@ -221,7 +221,7 @@ dialog.dlg h2 { font-size: 20px; margin-bottom: 12px; } dialog.dlg p { color: va
   .pc, .cc, .ti, .card { break-inside: avoid; }
   .about, .hero { grid-template-columns: 1fr !important; } .photo { width: 120px; } .hero h1 { font-size: 28px; line-height: 34px; }
   .sh { margin-bottom: 14px; } .sh h2 { font-size: 20px; line-height: 26px; }
-  .pc p, .ti p, .about p, .hero .sum { color: #333 !important; }
+  .pc p, .ti p, .ti li, .about p, .hero .sum { color: #333 !important; }
   .print-contact { display: block !important; }
 }
 .print-contact { display: none; font-size: 13px; color: #333; margin-top: 8px; }
@@ -255,3 +255,10 @@ dialog.dlg h2 { font-size: 20px; margin-bottom: 12px; } dialog.dlg p { color: va
 .photo.potret .pf { aspect-ratio: 4 / 5; }
 .photo.potret { width: 260px; }
 @media (min-width: 768px) { .photo.potret { width: 300px; } }
+
+/* poin deskripsi pengalaman */
+.bx .pts { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.bx .pts li { position: relative; padding-left: 20px; color: var(--muted); font-size: 14px; line-height: 22px; }
+.bx .pts li::before { top: .55em; }
+.bx .pts li::before { content: ''; position: absolute; left: 2px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); }
+.bx > p + .pts { margin-top: 6px; }
