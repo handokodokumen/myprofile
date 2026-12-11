@@ -41,6 +41,16 @@
   function periode(a, b) { return (bln(a) || '') + ' – ' + (b ? bln(b) : t().now); }
   function initials(n) { return String(n || '?').trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join('').toUpperCase(); }
   function paras(s) { return String(s || '').split(/\n\s*\n/).map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) { return '<p>' + esc(x) + '</p>'; }).join(''); }
+  /** Deskripsi → paragraf pembuka + daftar poin. Menerima poin bertanda "•", "-" atau satu poin per baris. */
+  function rich(s) {
+    s = String(s || '').trim(); if (!s) return '';
+    var segs = s.split(/\r?\n|\s*•\s*/).map(function (x) { return x.replace(/^\s*[-*–]\s+/, '').trim(); }).filter(Boolean);
+    var poin = /•/.test(s) || /(^|\n)\s*[-*–]\s+/.test(s), buka = /^\s*(•|[-*–]\s)/.test(s);
+    if (segs.length < 2) return '<p>' + esc(s.replace(/^\s*[•\-*–]\s*/, '')) + '</p>';
+    if (!poin) return segs.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('');
+    var intro = buka ? '' : '<p>' + esc(segs.shift()) + '</p>';
+    return intro + '<ul class="pts">' + segs.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+  }
   function heading(key, withSub, center) {
     var h = t().h[key], sub = withSub && t().sub[key];
     return '<div class="sh' + (center ? ' c' : '') + '"><h2>' + esc(h[0]) + '<span class="hl">' + esc(h[1]) + '</span></h2>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div>';
@@ -91,7 +101,7 @@
   }
   function sExp(d, cls) {
     return '<section id="experience" class="s ' + cls + '"><div class="wrap">' + heading('experience') + '<div class="tl">' +
-      d.pengalaman.map(function (e) { return '<div class="ti print-avoid"><div class="yr">' + esc(periode(e.mulai, e.selesai)) + '</div><div class="bx"><h3>' + esc(e.posisi) + '</h3><p style="color:var(--text);font-weight:500">' + esc(e.perusahaan) + '</p>' + (e.deskripsi ? '<p>' + esc(e.deskripsi) + '</p>' : '') + '</div></div>'; }).join('') + '</div></div></section>';
+      d.pengalaman.map(function (e) { return '<div class="ti print-avoid"><div class="yr">' + esc(periode(e.mulai, e.selesai)) + '</div><div class="bx"><h3>' + esc(e.posisi) + '</h3><p style="color:var(--text);font-weight:500">' + esc(e.perusahaan) + '</p>' + rich(e.deskripsi) + '</div></div>'; }).join('') + '</div></div></section>';
   }
   function sSkills(d, cls) {
     return '<section id="skills" class="s ' + cls + '"><div class="wrap">' + heading('skills', true, true) + '<div class="skills">' +
