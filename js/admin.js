@@ -10,10 +10,10 @@
     { id: 'dashboard', t: 'Dashboard', i: 'grid' }, { id: 'profile', t: 'Profil', i: 'user' },
     { id: 'experience', t: 'Pengalaman', i: 'briefcase', ent: 'Pengalaman' }, { id: 'education', t: 'Pendidikan', i: 'book', ent: 'Pendidikan' },
     { id: 'skills', t: 'Keahlian', i: 'zap', ent: 'Keahlian' }, { id: 'projects', t: 'Proyek', i: 'folder', ent: 'Proyek' },
-    { id: 'certifications', t: 'Sertifikat', i: 'award', ent: 'Sertifikat' }, { id: 'theme', t: 'Tema', i: 'droplet' },
+    { id: 'certifications', t: 'Sertifikat', i: 'award', ent: 'Sertifikat' }, { id: 'gallery', t: 'Galeri', i: 'image', ent: 'Galeri' }, { id: 'theme', t: 'Tema', i: 'droplet' },
     { id: 'statistics', t: 'Statistik', i: 'chart' }, { id: 'settings', t: 'Pengaturan', i: 'sliders' }
   ];
-  var KEYS = { Pengalaman: 'pengalaman', Pendidikan: 'pendidikan', Keahlian: 'keahlian', Proyek: 'proyek', Sertifikat: 'sertifikat' };
+  var KEYS = { Pengalaman: 'pengalaman', Pendidikan: 'pendidikan', Keahlian: 'keahlian', Proyek: 'proyek', Sertifikat: 'sertifikat', Galeri: 'galeri' };
   var LVL = ['Pemula', 'Dasar', 'Menengah', 'Mahir', 'Ahli'];
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
   function bln(m) { var p = String(m || '').split('-'); return p.length === 2 ? MON[+p[1] - 1] + ' ' + p[0] : ''; }
@@ -42,8 +42,11 @@
       { k: 'nama', l: 'Nama sertifikat', req: 1, max: 120 }, { k: 'penerbit', l: 'Penerbit', max: 120 }, { k: 'tahun', l: 'Tahun', type: 'year' }, { k: 'tautan', l: 'Tautan kredensial', type: 'url' }],
       title: function (r) { return r.nama; }, sub: function (r) { return r.penerbit; }, meta: function (r) { return r.tahun; } }
   };
+  ENT.Galeri = { noun: 'foto', fields: [
+    { k: 'gambar', l: 'Foto', type: 'image', w: 1400, req: 1 }, { k: 'keterangan', l: 'Keterangan (opsional)', max: 120 }],
+    title: function (r) { return r.keterangan || 'Foto tanpa keterangan'; }, sub: function () { return ''; }, meta: function () { return ''; } };
   var PROFIL = [
-    { k: 'foto_url', l: 'Foto profil', type: 'image', w: 900, full: 1 }, { k: 'nama', l: 'Nama lengkap', req: 1, max: 80 }, { k: 'jabatan', l: 'Jabatan target', req: 1, max: 120 },
+    { k: 'foto_url', l: 'Foto profil', type: 'image', w: 900, full: 1 }, { k: 'bg_url', l: 'Foto latar bagian atas (opsional)', type: 'image', w: 1600, full: 1, hint: 'Tampil samar di belakang judul. Kosongkan untuk memakai latar polos.' }, { k: 'nama', l: 'Nama lengkap', req: 1, max: 80 }, { k: 'jabatan', l: 'Jabatan target', req: 1, max: 120 },
     { k: 'ringkasan', l: 'Ringkasan singkat (hero)', type: 'textarea', max: 400, rows: 3, full: 1 }, { k: 'tentang', l: 'Tentang saya', type: 'textarea', max: 2000, rows: 6, full: 1, hint: 'Pisahkan paragraf dengan satu baris kosong.' },
     { k: 'lokasi', l: 'Lokasi', max: 80 }, { k: 'email', l: 'Email', type: 'email', req: 1, max: 120 }, { k: 'telepon', l: 'Telepon', max: 30 },
     { k: 'linkedin', l: 'Tautan LinkedIn', type: 'url' }, { k: 'github', l: 'Tautan GitHub', type: 'url' },
@@ -77,6 +80,8 @@
   var persistT;
   function persist() { clearTimeout(persistT); persistT = setTimeout(function () { MP.ls.set('mp_adm_boot', { sig: S.sig, data: S.data }); }, 300); }
 
+  function norm(d) { if (d && !Array.isArray(d.galeri)) d.galeri = []; return d; }     // cache/server lama belum punya galeri
+
   /* ---------- API + antrean tulis berurutan ---------- */
   var chain = Promise.resolve();
   function call(action, data, tries) {
@@ -106,7 +111,7 @@
       if (!res.success) throw new Error(res.message);
       if (!force && (S.rev !== rev0 || S.pending > 0)) return res;           // ada perubahan lokal lebih baru: jangan timpa
       if (!force && S.data && S.sig === res.sig) return res;
-      S.data = res.data; S.sig = res.sig; persist();
+      S.data = norm(res.data); S.sig = res.sig; persist();
       if (S.drawer) S.stale = true; else renderRoute(true);
       return res;
     });
@@ -134,7 +139,7 @@
       S.token = res.data.token; MP.ls.set('mp_adm_t', S.token); MP.ls.set('mp_owner', 1);
       $('#lgPw').value = ''; showShell(); S.data = null; renderRoute();
       if (res.boot && res.boot.success) {                                  // login + data dalam 1 panggilan
-        S.data = res.boot.data; S.sig = res.boot.sig; persist(); renderRoute(true);
+        S.data = norm(res.boot.data); S.sig = res.boot.sig; persist(); renderRoute(true);
         if (res.boot.data.wajibGanti) forcePassword();
       } else bootFetch(true).then(function () { if (S.data && S.data.wajibGanti) forcePassword(); }).catch(function (e) { toast(e.message, 'er'); });
     }).catch(function (err) { $('#lgE').textContent = err.message; $('#lgF').classList.add('bad'); })
@@ -155,7 +160,7 @@
       case 'select': inner = '<select id="' + cid + '" data-k="' + f.k + '">' + f.opts.map(function (o) { return '<option value="' + o[0] + '"' + (v === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>'; break;
       case 'check': return '<div class="fld" data-f="' + f.k + '"><label class="sw"><input type="checkbox" data-k="' + f.k + '"' + (v === 'ya' ? ' checked' : '') + '><span class="tr"></span><span>' + esc(f.l) + '</span></label></div>';
       case 'icon': return '<div class="fld" data-f="' + f.k + '"><span class="lbl">' + esc(f.l) + '</span><div class="icons" role="radiogroup" aria-label="' + esc(f.l) + '">' + MP.ICONS.map(function (n) { return '<label title="' + n + '"><input type="radio" name="ikon" data-k="' + f.k + '" value="' + n + '"' + ((v || 'code') === n ? ' checked' : '') + '><span>' + ic(n, 20) + '</span></label>'; }).join('') + '</div></div>';
-      case 'image': return '<div class="fld" data-f="' + f.k + '"><span class="lbl">' + esc(f.l) + '</span>' + dropzone(f.k, v, f.w) + hint + '</div>';
+      case 'image': return '<div class="fld" data-f="' + f.k + '"' + (f.full ? ' style="grid-column:1/-1"' : '') + '><span class="lbl">' + esc(f.l) + req + '</span>' + dropzone(f.k, v, f.w) + hint + (f.k !== 'foto_url' && f.k !== 'bg_url' ? '<small class="e" role="alert"></small>' : '') + '</div>';
       default: inner = '<input id="' + cid + '" data-k="' + f.k + '" maxlength="' + (f.max || 200) + '" value="' + esc(v) + '" autocomplete="off">';
     }
     return '<div class="fld" data-f="' + f.k + '"' + (f.full ? ' style="grid-column:1/-1"' : '') + '>' + lab + inner + hint + '<small class="e" role="alert"></small></div>';
@@ -272,9 +277,9 @@
 
   function vList(route) {
     var r = ROUTES.filter(function (x) { return x.id === route; })[0], E = ENT[r.ent], rows = S.data[KEYS[r.ent]];
-    return '<div class="pgh"><div><h2>' + esc(r.t) + '</h2><p>' + rows.length + ' ' + E.noun + ' · urutan di sini = urutan di CV publik.</p></div><button class="btn btn-p" data-act="add" data-ent="' + r.ent + '">' + ic('plus', 18) + ' Tambah Baru</button></div>' +
+    return '<div class="pgh"><div><h2>' + esc(r.t) + '</h2><p>' + rows.length + ' ' + E.noun + ' · urutan di sini = urutan di CV publik.</p></div><div class="row">' + (r.ent === 'Galeri' ? '<button class="btn btn-o" data-act="gmulti">' + ic('upload', 18) + ' Unggah Banyak Foto</button><input type="file" id="gmIn" accept="image/jpeg,image/png,image/webp" multiple hidden>' : '') + '<button class="btn btn-p" data-act="add" data-ent="' + r.ent + '">' + ic('plus', 18) + ' Tambah Baru</button></div></div>' +
       (rows.length ? '<div class="list">' + rows.map(function (x, i) {
-        var th = r.ent === 'Proyek' ? '<div class="th"' + (x.gambar ? ' style="background-image:url(\'' + esc(MP.img(x.gambar, 160)) + '\')"' : '') + '>' + (x.gambar ? '' : ic('layers', 22)) + '</div>' : '';
+        var th = (r.ent === 'Proyek' || r.ent === 'Galeri') ? '<div class="th"' + (x.gambar ? ' style="background-image:url(\'' + esc(MP.img(x.gambar, 160)) + '\')"' : '') + '>' + (x.gambar ? '' : ic('layers', 22)) + '</div>' : '';
         return '<div class="it" data-id="' + esc(x.id) + '"><div class="ac" style="flex-direction:column;gap:2px"><button class="ib" style="width:26px;height:20px;border-radius:5px" data-act="mv" data-d="-1" data-ent="' + r.ent + '" data-id="' + esc(x.id) + '" aria-label="Naikkan"' + (i === 0 ? ' disabled' : '') + '>' + ic('up', 12) + '</button><button class="ib" style="width:26px;height:20px;border-radius:5px" data-act="mv" data-d="1" data-ent="' + r.ent + '" data-id="' + esc(x.id) + '" aria-label="Turunkan"' + (i === rows.length - 1 ? ' disabled' : '') + '>' + ic('down', 12) + '</button></div>' + th +
           '<div class="tt"><b>' + (E.titleHtml ? E.title(x).replace(/^(.*?)(<span.*)?$/, function (m, a, b) { return esc(a) + (b || ''); }) : esc(E.title(x))) + '</b><small>' + (E.subHtml ? E.sub(x) : esc(E.sub(x))) + '</small></div><span class="mt">' + esc(E.meta(x)) + '</span>' +
           '<div class="ac"><button class="ib" data-act="edit" data-ent="' + r.ent + '" data-id="' + esc(x.id) + '" aria-label="Ubah ' + esc(E.title(x).replace(/<[^>]+>/g, '')) + '">' + ic('edit', 16) + '</button><button class="ib dg" data-act="del" data-ent="' + r.ent + '" data-id="' + esc(x.id) + '" aria-label="Hapus">' + ic('trash', 16) + '</button></div></div>';
@@ -355,7 +360,7 @@
   }
 
   /* ---- pengaturan ---- */
-  var TBL = [['Profil', 'Profil'], ['Konfigurasi', 'Pengaturan & tema'], ['Pengalaman', 'Pengalaman'], ['Pendidikan', 'Pendidikan'], ['Keahlian', 'Keahlian'], ['Proyek', 'Proyek'], ['Sertifikat', 'Sertifikat'], ['Preset_Tema', 'Tema tersimpan'], ['Statistik', 'Statistik']];
+  var TBL = [['Profil', 'Profil'], ['Konfigurasi', 'Pengaturan & tema'], ['Pengalaman', 'Pengalaman'], ['Pendidikan', 'Pendidikan'], ['Keahlian', 'Keahlian'], ['Proyek', 'Proyek'], ['Sertifikat', 'Sertifikat'], ['Galeri', 'Galeri foto'], ['Preset_Tema', 'Tema tersimpan'], ['Statistik', 'Statistik']];
   function vSettings() {
     var k = S.data.konfigurasi, pdf = k.pdf_url;
     return '<form id="cf" novalidate class="card"><h2>Identitas Situs</h2><p class="s">Nama, judul, dan bahasa halaman CV publik.</p><div class="grid2">' + KONF.map(function (f) { return fld(f, k[f.k]); }).join('') + '</div><div class="row" style="margin-top:20px;justify-content:flex-end"><button class="btn btn-p" id="cfSave" type="submit" disabled>Simpan Pengaturan</button></div></form>' +
@@ -478,7 +483,7 @@
       case 'edit': lastEnt = ent; openEntity(ent, id); break;
       case 'dclose': closeDrawer(); break;
       case 'del': {
-        var row = S.data[KEYS[ent]].filter(function (r) { return r.id === id; })[0], nm = row ? (row.judul || row.nama || row.posisi || row.institusi) : '';
+        var row = S.data[KEYS[ent]].filter(function (r) { return r.id === id; })[0], nm = row ? (row.judul || row.nama || row.posisi || row.institusi || row.keterangan || 'foto ini') : '';
         confirmBox('Hapus ' + ENT[ent].noun + '?', '"' + nm + '" akan dihapus dari CV Anda dan tidak dapat dikembalikan.', 'Hapus', true).then(function (y) {
           if (!y) return; S.data[KEYS[ent]] = S.data[KEYS[ent]].filter(function (r) { return r.id !== id; }); S.rev++; persist(); renderRoute(true); toast('Dihapus.', 'ok', 1500); write('row.delete', { sheet: ent, id: id });
         }); break;
@@ -510,6 +515,7 @@
       case 'dev': $$('[data-act="dev"]').forEach(function (x) { x.classList.toggle('on', x === b); }); $('#pv').classList.toggle('m', b.getAttribute('data-dev') === 'm'); break;
       case 'range': S.range = +b.getAttribute('data-r'); renderRoute(true); break;
       case 'stref': b.disabled = true; call('stats.get', {}).then(function (r) { if (r.success) { S.data.statistik = r.data.statistik; renderRoute(true); toast('Statistik diperbarui.', 'ok', 1500); } }).catch(function (x) { if (x.message !== 'AUTH') toast(x.message, 'er'); }).then(function () { b.disabled = false; }); break;
+      case 'gmulti': $('#gmIn').click(); break;
       case 'pdfpick': $('#pdfIn').click(); break;
       case 'pdfdel': confirmBox('Hapus PDF CV?', 'Tombol Unduh CV akan kembali memakai dialog cetak browser.', 'Hapus', true).then(function (y) { if (!y) return; S.data.konfigurasi.pdf_url = ''; S.rev++; persist(); renderRoute(true); write('kv.save', { sheet: 'Konfigurasi', values: { pdf_url: '' } }); }); break;
       case 'impscan': case 'imprun': runImport(a === 'impscan', b); break;
@@ -532,6 +538,7 @@
   document.addEventListener('change', function (e) {
     var t = e.target;
     if (t.matches('input[type=file][data-file]') && t.files[0]) { doUpload($('.drop', t.closest('.fld')), t.files[0]); t.value = ''; }
+    if (t.id === 'gmIn' && t.files.length) { var fs = Array.prototype.slice.call(t.files, 0, 12); t.value = ''; uploadMany(fs); }
     if (t.id === 'pdfIn' && t.files[0]) {
       var f = t.files[0]; t.value = '';
       if (f.type !== 'application/pdf') return toast('Pilih berkas PDF.', 'er');
@@ -559,6 +566,21 @@
     });
   });
 
+  /** Unggah beberapa foto galeri sekaligus: dikecilkan di perangkat, diunggah berurutan, tiap foto langsung tampil. */
+  function uploadMany(files) {
+    var n = 0, gagal = 0;
+    toast('Mengunggah ' + files.length + ' foto…', '', 2000);
+    files.reduce(function (p, f) {
+      return p.then(function () {
+        return MP.compressImage(f, 1400, 0.85).then(function (im) { return send('upload', { mime: im.mime, nama: im.nama, base64: im.base64, hapus: '' }); }).then(function (res) {
+          if (!res.success) throw new Error(res.message);
+          var list = S.data.galeri, row = { id: MP.uid(), urutan: String(list.reduce(function (m, r) { return Math.max(m, +r.urutan || 0); }, 0) + 1), gambar: res.data.url, keterangan: '' };
+          list.push(row); S.rev++; persist(); n++; if (S.route === 'gallery') renderRoute(true);
+          return send('row.save', { sheet: 'Galeri', row: row });
+        });
+      }).catch(function (e) { gagal++; if (e.message !== 'AUTH') toast(e.message, 'er'); });
+    }, Promise.resolve()).then(function () { toast(n + ' foto ditambahkan' + (gagal ? ', ' + gagal + ' gagal' : '') + '.', gagal ? 'er' : 'ok'); });
+  }
   function saveTheme() {
     var W = S.W, chk = MP.theme.check(W);
     function go() {
@@ -593,7 +615,7 @@
   function init() {
     if (!S.token) { showLogin(); return; }
     showShell();
-    var c = MP.ls.get('mp_adm_boot'); if (c && c.data) { S.data = c.data; S.sig = c.sig; }       // tampil seketika dari cache lokal
+    var c = MP.ls.get('mp_adm_boot'); if (c && c.data) { S.data = norm(c.data); S.sig = c.sig; }       // tampil seketika dari cache lokal
     renderRoute();
     bootFetch().then(function (res) { if (res && res.data && res.data.wajibGanti) forcePassword(); }).catch(function (e) { if (e.message !== 'AUTH') toast('Tidak dapat memuat data terbaru: ' + e.message, 'er'); });
   }
