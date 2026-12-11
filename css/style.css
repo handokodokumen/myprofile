@@ -262,3 +262,113 @@ dialog.dlg h2 { font-size: 20px; margin-bottom: 12px; } dialog.dlg p { color: va
 .bx .pts li::before { top: .55em; }
 .bx .pts li::before { content: ''; position: absolute; left: 2px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); }
 .bx > p + .pts { margin-top: 6px; }
+
+/* ===== CV cetak A4 dua kolom (Unduh CV tanpa PDF terunggah) ===== */
+#cvprint { display: none; }
+@media print {
+  @page { size: A4; margin: 0; }
+  html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+  body > *:not(#cvprint) { display: none !important; }
+  #cvprint { display: block !important; position: relative; color: #1a1a1a; font: 400 9.4pt/1.5 var(--f-body, Inter, Arial, sans-serif); -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    --dk: color-mix(in srgb, var(--primary, #b88700) 28%, #141414); --ac: color-mix(in srgb, var(--primary, #b88700) 60%, #000); --lt: color-mix(in srgb, var(--primary, #b88700) 70%, #fff); }
+  #cvprint.t-modern .cvbg { position: fixed; left: 0; top: 0; bottom: 0; width: 64mm; background: var(--dk); z-index: 0; }   /* pita sidebar di setiap halaman */
+  #cvprint .cvt { position: relative; z-index: 1; width: 100%; border-collapse: collapse; }
+  #cvprint .cvt td { padding: 0; }
+  #cvprint .cvsp { height: 12mm; }
+  #cvprint.t-modern .cvx { display: flex; align-items: flex-start; }
+  #cvprint.t-modern .cvside { flex: none; width: 64mm; box-sizing: border-box; padding: 0 6mm 0 7mm; color: #f1f1f1; }
+  #cvprint.t-modern .cvmain { flex: 1; min-width: 0; padding: 0 14mm 0 9mm; }
+  #cvprint.t-modern .cvph { display: block; width: 36mm; height: 44mm; object-fit: cover; border-radius: 3mm; margin: 0 auto 6mm; border: 1pt solid rgba(255,255,255,.55); }
+  #cvprint.t-modern .cvb { margin: 0 0 5.5mm; }
+  #cvprint.t-modern .cvb h2 { margin: 0 0 2mm; padding-bottom: 1mm; border-bottom: .7pt solid rgba(255,255,255,.35); font: 700 8.6pt/1.3 var(--f-head, Arial, sans-serif); letter-spacing: .14em; text-transform: uppercase; color: var(--lt); break-after: avoid; }
+  #cvprint.t-modern .cvk { list-style: none; margin: 0; padding: 0; }
+  #cvprint.t-modern .cvk li { display: flex; gap: 2.2mm; margin: 0 0 1.6mm; font-size: 8.6pt; line-height: 1.4; overflow-wrap: anywhere; }
+  #cvprint.t-modern .cvk i { flex: none; width: 4mm; font-style: normal; font-weight: 700; color: var(--lt); text-align: center; }
+  #cvprint.t-modern .cvk span { min-width: 0; }
+  #cvprint.t-modern .cvsk { list-style: none; margin: 0; padding: 0; }
+  #cvprint.t-modern .cvsk li { margin: 0 0 1.1mm; padding-left: 3.4mm; position: relative; font-size: 8.9pt; }
+  #cvprint.t-modern .cvsk li::before { content: ''; position: absolute; left: 0; top: .6em; width: 1.4mm; height: 1.4mm; border-radius: 50%; background: var(--lt); }
+  #cvprint.t-modern .cvq { margin: 0 0 2.6mm; break-inside: avoid; }
+  #cvprint.t-modern .cvq b { display: block; font-size: 9pt; color: #fff; line-height: 1.35; }
+  #cvprint.t-modern .cvq span { display: block; font-size: 8.5pt; color: #e2e2e2; line-height: 1.35; }
+  #cvprint.t-modern .cvq small { display: block; font-size: 8pt; color: var(--lt); margin-top: .3mm; }
+  #cvprint.t-modern .cvhd { padding-bottom: 4mm; margin-bottom: 1mm; border-bottom: 1.6pt solid var(--ac); }
+  #cvprint.t-modern h1 { font: 700 25pt/1.1 var(--f-head, Poppins, Arial, sans-serif); margin: 0; letter-spacing: -.3pt; color: #111; }
+  #cvprint.t-modern .cvjob { margin: 1.6mm 0 0; font: 600 12pt/1.3 var(--f-head, Arial, sans-serif); color: var(--ac); }
+  #cvprint.t-modern .cvs h2 { margin: 6mm 0 2.6mm; font: 700 10pt/1.3 var(--f-head, Arial, sans-serif); letter-spacing: .12em; text-transform: uppercase; color: var(--dk); display: flex; align-items: center; gap: 3mm; break-after: avoid; }
+  #cvprint.t-modern .cvs h2::after { content: ''; flex: 1; height: .7pt; background: #cfcfcf; }
+  #cvprint.t-modern .cvsum { margin: 0; font-size: 9.7pt; line-height: 1.58; color: #222; }
+  #cvprint.t-modern .cve { position: relative; margin: 0 0 3.6mm; padding-left: 4.5mm; border-left: 1pt solid #d5d5d5; orphans: 3; widows: 3; }
+  #cvprint.t-modern .cve::before { content: ''; position: absolute; left: -2.1mm; top: 1.4mm; width: 3.2mm; height: 3.2mm; border-radius: 50%; background: #fff; border: 1.2pt solid var(--ac); }
+  #cvprint.t-modern .cvh { display: flex; justify-content: space-between; align-items: baseline; gap: 5mm; break-after: avoid; }
+  #cvprint.t-modern .cvh b { font-size: 10.3pt; color: #111; }
+  #cvprint.t-modern .cvh time { flex: none; font-size: 8.5pt; color: #fff; background: var(--ac); border-radius: 99px; padding: .3mm 2.4mm; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  #cvprint.t-modern .cvo { font-weight: 600; color: var(--ac); font-size: 9.4pt; margin: .3mm 0 .8mm; }
+  #cvprint.t-modern .cve > p { margin: .8mm 0 0; color: #222; }
+  #cvprint.t-modern .pts { list-style: none; margin: 1.2mm 0 0; padding: 0; display: block; }
+  #cvprint.t-modern .pts li { position: relative; padding-left: 3.6mm; margin: 0 0 .8mm; color: #222; font-size: 9.2pt; line-height: 1.46; break-inside: avoid; }
+  #cvprint.t-modern .pts li::before { content: ''; position: absolute; left: .4mm; top: .62em; width: 1.2mm; height: 1.2mm; background: var(--ac); transform: rotate(45deg); }
+
+  /* ---- Model KLASIK ---- */
+  #cvprint.t-klasik { font-size: 9.8pt; }
+  #cvprint .klx { padding: 0 17mm; }
+  #cvprint .klhd { text-align: center; padding-bottom: 4mm; border-bottom: 1.2pt solid #111; }
+  #cvprint.t-klasik h1 { margin: 0; font: 700 24pt/1.15 var(--f-head, Arial, sans-serif); letter-spacing: .02em; color: #111; text-transform: uppercase; }
+  #cvprint .kljob { margin: 1.2mm 0 0; font: 500 11.5pt/1.3 var(--f-head, Arial, sans-serif); color: #333; }
+  #cvprint .klct { margin: 2.4mm 0 0; font-size: 9pt; color: #333; }
+  #cvprint .kls h2 { margin: 5.5mm 0 2.2mm; padding-bottom: .8mm; border-bottom: .7pt solid #111; font: 700 10pt/1.3 var(--f-head, Arial, sans-serif); letter-spacing: .1em; text-transform: uppercase; color: #111; break-after: avoid; }
+  #cvprint .klsum { margin: 0; line-height: 1.55; color: #222; }
+  #cvprint .kle { margin: 0 0 3mm; orphans: 3; widows: 3; }
+  #cvprint .klh { display: flex; justify-content: space-between; align-items: baseline; gap: 6mm; break-after: avoid; }
+  #cvprint .klh b { color: #111; }
+  #cvprint .klh time { flex: none; font-size: 9pt; color: #333; font-style: italic; white-space: nowrap; }
+  #cvprint.t-klasik .pts { list-style: none; margin: 1mm 0 0; padding: 0; }
+  #cvprint.t-klasik .pts li { position: relative; padding-left: 4mm; margin: 0 0 .7mm; line-height: 1.45; break-inside: avoid; }
+  #cvprint.t-klasik .pts li::before { content: '•'; position: absolute; left: 1mm; top: 0; }
+  #cvprint .kle > p { margin: .8mm 0 0; }
+  #cvprint .klsk { margin: 0; line-height: 1.7; }
+  #cvprint .klce { margin: 0; padding-left: 5mm; }
+  #cvprint .klce li { margin: 0 0 1mm; break-inside: avoid; }
+
+  /* ---- Model KREATIF ---- */
+  #cvprint.t-kreatif { --dk: color-mix(in srgb, var(--primary, #b88700) 26%, #101010); --ac: color-mix(in srgb, var(--primary, #b88700) 70%, #000); --lt: color-mix(in srgb, var(--primary, #b88700) 75%, #fff); --bgl: color-mix(in srgb, var(--primary, #b88700) 9%, #fff); }
+  #cvprint.t-kreatif .cvsp { height: 11mm; }
+  #cvprint .krhd { margin-top: -11mm; padding: 13mm 16mm 9mm; background: var(--dk); color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8mm; position: relative; overflow: hidden; border-bottom: 2.2mm solid var(--lt); }
+  #cvprint .krhd::after { content: ''; position: absolute; right: -14mm; top: -16mm; width: 58mm; height: 58mm; border-radius: 50%; border: 5mm solid rgba(255,255,255,.07); }
+  #cvprint .krid { position: relative; z-index: 1; min-width: 0; }
+  #cvprint.t-kreatif h1 { margin: 0; font: 800 29pt/1.05 var(--f-head, Poppins, Arial, sans-serif); letter-spacing: -.5pt; color: #fff; }
+  #cvprint .krjob { margin: 2mm 0 0; font: 600 12.5pt/1.3 var(--f-head, Arial, sans-serif); color: var(--lt); }
+  #cvprint .krct { list-style: none; margin: 3.6mm 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 1.4mm 2mm; }
+  #cvprint .krct li { font-size: 8.5pt; padding: .7mm 2.6mm; border: .7pt solid rgba(255,255,255,.4); border-radius: 99px; color: #f3f3f3; }
+  #cvprint .krph { position: relative; z-index: 1; flex: none; width: 36mm; height: 36mm; border-radius: 50%; object-fit: cover; border: 1.6mm solid var(--lt); background: var(--ac); }
+  #cvprint .krin { display: grid; place-items: center; font: 800 28pt/1 var(--f-head, Arial, sans-serif); color: #fff; }
+  #cvprint .krbd { padding: 6mm 16mm 0; }
+  #cvprint .krst { display: flex; gap: 3mm; margin: 0 0 1mm; }
+  #cvprint .krst div { flex: 1; background: var(--bgl); border-left: 1.6mm solid var(--ac); border-radius: 1.5mm; padding: 2mm 3mm; }
+  #cvprint .krst b { display: block; font: 800 17pt/1.1 var(--f-head, Arial, sans-serif); color: var(--dk); }
+  #cvprint .krst span { font-size: 8pt; text-transform: uppercase; letter-spacing: .08em; color: #444; }
+  #cvprint .krs h2 { margin: 6mm 0 2.6mm; display: flex; align-items: center; gap: 2.4mm; font: 800 10.5pt/1.2 var(--f-head, Arial, sans-serif); letter-spacing: .1em; text-transform: uppercase; color: var(--dk); break-after: avoid; }
+  #cvprint .krs h2 i { width: 3.4mm; height: 3.4mm; background: var(--ac); transform: rotate(45deg); border-radius: .6mm; }
+  #cvprint .krsum { margin: 0; line-height: 1.6; font-size: 9.8pt; color: #222; padding-left: 4mm; border-left: 1.2pt solid var(--ac); }
+  #cvprint .kre { position: relative; margin: 0 0 3.4mm; padding: 0 0 0 5mm; border-left: 1pt solid #d3d3d3; orphans: 3; widows: 3; }
+  #cvprint .kre::before { content: ''; position: absolute; left: -1.7mm; top: 1.2mm; width: 2.4mm; height: 2.4mm; border-radius: 50%; background: var(--ac); }
+  #cvprint .krh { display: flex; justify-content: space-between; align-items: baseline; gap: 5mm; break-after: avoid; }
+  #cvprint .krh b { font-size: 10.4pt; color: #111; }
+  #cvprint .krh time { flex: none; font-size: 8.4pt; font-weight: 600; color: var(--ac); white-space: nowrap; }
+  #cvprint .kro { font-weight: 600; color: #444; font-size: 9.3pt; margin: .2mm 0 .8mm; }
+  #cvprint.t-kreatif .pts { list-style: none; margin: 1mm 0 0; padding: 0; }
+  #cvprint.t-kreatif .pts li { position: relative; padding-left: 3.6mm; margin: 0 0 .8mm; font-size: 9.2pt; line-height: 1.46; color: #222; break-inside: avoid; }
+  #cvprint.t-kreatif .pts li::before { content: ''; position: absolute; left: .3mm; top: .6em; width: 1.3mm; height: 1.3mm; background: var(--ac); transform: rotate(45deg); }
+  #cvprint .krgrid { break-inside: avoid; display: flex; gap: 9mm; align-items: flex-start; }
+  #cvprint .krgrid > div { flex: 1; min-width: 0; }
+  #cvprint .krsk { list-style: none; margin: 0; padding: 0; }
+  #cvprint .krsk li { display: flex; justify-content: space-between; align-items: center; gap: 3mm; margin: 0 0 1.6mm; font-size: 9.2pt; }
+  #cvprint .krsk em { display: flex; gap: .9mm; flex: none; }
+  #cvprint .krsk u { width: 2.4mm; height: 2.4mm; border-radius: 50%; background: #dcdcdc; }
+  #cvprint .krsk u.on { background: var(--ac); }
+  #cvprint .krq { margin: 0 0 2.6mm; break-inside: avoid; }
+  #cvprint .krq b { display: block; font-size: 9.4pt; color: #111; line-height: 1.35; }
+  #cvprint .krq b small { font-weight: 600; font-size: 8pt; color: var(--ac); margin-left: 1.5mm; }
+  #cvprint .krq span { display: block; font-size: 8.8pt; color: #444; line-height: 1.4; }
+  #cvprint .krq .krtag { color: var(--ac); font-weight: 600; }
+}
