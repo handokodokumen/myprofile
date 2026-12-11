@@ -56,6 +56,9 @@
     if (MP.safeUrl(p.github)) links += '<a href="' + esc(MP.safeUrl(p.github)) + '" target="_blank" rel="noopener" aria-label="GitHub">' + ic('github', 16) + '</a>';
     if (p.email) links += '<a href="mailto:' + esc(p.email) + '" aria-label="Email">' + ic('mail', 16) + '</a>';
     var bg = MP.img(p.bg_url, 1600);
+    var px = Math.min(100, Math.max(0, parseInt(p.foto_x, 10))), py = Math.min(100, Math.max(0, parseInt(p.foto_y, 10)));
+    if (isNaN(px)) px = 50; if (isNaN(py)) py = 20;                                  // bawaan: condong ke atas agar kepala tidak terpotong
+    var potret = p.foto_bentuk === 'potret';
     return '<section id="hero"' + (bg ? ' class="has-bg" style="--hero-bg:url(\'' + esc(bg) + '\')"' : '') + '><div class="wrap hero"><div class="hero-t">' +
       (p.tersedia === 'ya' ? '<span class="badge" role="status"><i></i>' + esc(x.avail) + '</span>' : '') +
       '<div><h1>' + esc(x.hi) + '<span class="hl">' + esc(p.nama) + '</span></h1><p class="role">' + esc(p.jabatan) + '</p></div>' +
@@ -63,8 +66,8 @@
       '<div class="row no-print"><a class="btn btn-p" href="#projects">' + esc(x.viewProj) + '</a><a class="btn btn-s" href="#contact">' + esc(x.contactMe) + '</a></div>' +
       (links ? '<div class="soc no-print">' + links + '</div>' : '') +
       '<div class="print-contact">' + esc([p.email, p.telepon, p.lokasi].filter(Boolean).join('  ·  ')) + '</div>' +
-      '</div><div class="photo-w"><div class="photo"><div class="pf">' +
-      (foto ? '<img src="' + esc(foto) + '" alt="' + esc(p.nama) + '" width="640" height="640" fetchpriority="high" decoding="async">' : '<div class="initials">' + esc(initials(p.nama)) + '</div>') + '</div>' +
+      '</div><div class="photo-w"><div class="photo' + (potret ? ' potret' : '') + '"><div class="pf">' +
+      (foto ? '<img src="' + esc(foto) + '" alt="' + esc(p.nama) + '" width="640" height="' + (potret ? 800 : 640) + '" style="object-position:' + px + '% ' + py + '%" fetchpriority="high" decoding="async">' : '<div class="initials">' + esc(initials(p.nama)) + '</div>') + '</div>' +
       (p.stat_angka ? '<div class="stat"><span class="ico">' + ic('award', 20) + '</span><div><b>' + esc(p.stat_angka) + '</b><small>' + esc(p.stat_teks) + '</small></div></div>' : '') +
       '</div></div></div></section>';
   }
