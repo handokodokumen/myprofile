@@ -281,6 +281,11 @@
     clearInterval(galTimer); if (galIO) galIO.disconnect();
     var st = $('.gstage'); if (!st) return;
     var pause = false, visible = true, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, host = st.parentNode;
+    if (getComputedStyle(st).perspective === 'none') {                 // CSS lama masih tersimpan di browser: tampil sebagai baris geser, bukan tumpukan
+      st.style.cssText = 'display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory';
+      Array.prototype.forEach.call(st.children, function (el) { el.style.cssText = 'flex:0 0 85%;scroll-snap-align:start;margin:0'; var im = el.querySelector('img'); if (im) im.style.cssText = 'width:100%;border-radius:12px;display:block'; });
+      return;
+    }
     galSet(st, 0);
     ['mouseenter', 'focusin'].forEach(function (ev) { host.addEventListener(ev, function () { pause = true; }); });
     ['mouseleave', 'focusout'].forEach(function (ev) { host.addEventListener(ev, function () { pause = false; }); });
