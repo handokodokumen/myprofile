@@ -10,7 +10,7 @@
       nav: { about: 'Tentang', gallery: 'Galeri', experience: 'Pengalaman', skills: 'Keahlian', projects: 'Proyek', education: 'Pendidikan', certifications: 'Sertifikat', contact: 'Kontak' },
       h: { gallery: ['Galeri ', 'Foto'], about: ['Kenali ', 'saya'], experience: ['Pengalaman ', 'Kerja'], skills: ['Keahlian ', 'Teknis'], projects: ['Proyek ', 'Unggulan'], education: ['Pendidikan ', 'Saya'], certifications: ['Sertifi', 'kat'], contact: ['Mari Bekerja ', 'Bersama'] },
       sub: { skills: 'Alat, kerangka kerja, dan keahlian yang saya pakai sehari-hari.', projects: 'Pilihan karya yang pernah saya bangun.' },
-      hi: 'Halo, saya ', avail: 'Terbuka untuk Peluang', viewProj: 'Lihat Proyek', contactMe: 'Hubungi Saya', dl: 'Unduh CV', moreAbout: 'Lihat Pengalaman', readMore: 'Baca selengkapnya', readLess: 'Tampilkan lebih sedikit', glance: 'Informasi Singkat', pr: { yrs: 'Tahun Pengalaman', pos: 'Posisi', crt: 'Sertifikasi', prj: 'Proyek', contact: 'Kontak', sum: 'Ringkasan Profil', exp: 'Pengalaman Kerja', edu: 'Pendidikan', skills: 'Keahlian', cert: 'Sertifikasi', proj: 'Proyek', now: 'Sekarang', gpa: 'IPK' },
+      hi: 'Halo, saya ', avail: 'Terbuka untuk Peluang', viewProj: 'Lihat Proyek', contactMe: 'Hubungi Saya', dl: 'Unduh CV', moreAbout: 'Lihat Pengalaman', lvl: ['Pemula', 'Dasar', 'Menengah', 'Mahir', 'Ahli'], readMore: 'Baca selengkapnya', readLess: 'Tampilkan lebih sedikit', glance: 'Informasi Singkat', pr: { yrs: 'Tahun Pengalaman', pos: 'Posisi', crt: 'Sertifikasi', prj: 'Proyek', contact: 'Kontak', sum: 'Ringkasan Profil', exp: 'Pengalaman Kerja', edu: 'Pendidikan', skills: 'Keahlian', cert: 'Sertifikasi', proj: 'Proyek', now: 'Sekarang', gpa: 'IPK' },
       info: { nama: 'Nama', email: 'Email', lokasi: 'Lokasi', telepon: 'Telepon', pendidikan: 'Pendidikan', ipk: 'IPK / Nilai' },
       demo: 'Live Demo', code: 'Lihat Kode', feat: 'Unggulan', now: 'Sekarang', cred: 'Lihat Kredensial',
       cta: 'Sedang mencari kolaborasi, proyek, atau peluang baru? Mari berdiskusi.', sendMail: 'Kirim Email', li: 'Hubungi via LinkedIn',
@@ -23,7 +23,7 @@
       nav: { about: 'About', gallery: 'Gallery', experience: 'Experience', skills: 'Skills', projects: 'Projects', education: 'Education', certifications: 'Certifications', contact: 'Contact' },
       h: { gallery: ['Photo ', 'Gallery'], about: ['Get to know ', 'me'], experience: ['Work ', 'Experience'], skills: ['Technical ', 'Skills'], projects: ['Featured ', 'Projects'], education: ['My ', 'Education'], certifications: ['Certifi', 'cations'], contact: ["Let's Work ", 'Together'] },
       sub: { skills: 'Core tools, frameworks, and craft I use every day.', projects: 'Selected work I have built.' },
-      hi: "Hi, I'm ", avail: 'Available for Opportunities', viewProj: 'View My Projects', contactMe: 'Contact Me', dl: 'Download CV', moreAbout: 'My Experience', readMore: 'Read more', readLess: 'Show less', glance: 'At a Glance', pr: { yrs: 'Years Experience', pos: 'Roles', crt: 'Certifications', prj: 'Projects', contact: 'Contact', sum: 'Profile Summary', exp: 'Work Experience', edu: 'Education', skills: 'Skills', cert: 'Certifications', proj: 'Projects', now: 'Present', gpa: 'GPA' },
+      hi: "Hi, I'm ", avail: 'Available for Opportunities', viewProj: 'View My Projects', contactMe: 'Contact Me', dl: 'Download CV', moreAbout: 'My Experience', lvl: ['Beginner', 'Basic', 'Intermediate', 'Advanced', 'Expert'], readMore: 'Read more', readLess: 'Show less', glance: 'At a Glance', pr: { yrs: 'Years Experience', pos: 'Roles', crt: 'Certifications', prj: 'Projects', contact: 'Contact', sum: 'Profile Summary', exp: 'Work Experience', edu: 'Education', skills: 'Skills', cert: 'Certifications', proj: 'Projects', now: 'Present', gpa: 'GPA' },
       info: { nama: 'Name', email: 'Email', lokasi: 'Location', telepon: 'Phone', pendidikan: 'Education', ipk: 'GPA / Score' },
       demo: 'Live Demo', code: 'View Code', feat: 'Featured', now: 'Present', cred: 'View Credential',
       cta: "Looking for collaboration, a project, or a new opportunity? Let's talk.", sendMail: 'Send Email', li: 'Connect on LinkedIn',
@@ -103,9 +103,36 @@
     return '<section id="experience" class="s ' + cls + '"><div class="wrap">' + heading('experience') + '<div class="tl">' +
       d.pengalaman.map(function (e) { return '<div class="ti print-avoid"><div class="yr">' + esc(periode(e.mulai, e.selesai)) + '</div><div class="bx"><h3>' + esc(e.posisi) + '</h3><p style="color:var(--text);font-weight:500">' + esc(e.perusahaan) + '</p>' + rich(e.deskripsi) + '</div></div>'; }).join('') + '</div></div></section>';
   }
+  /* kelompokkan keahlian per bidang; bila tidak ada yang punya kelompok, tampil datar tanpa judul */
+  function grupSkill(list) {
+    var g = [], idx = {};
+    list.forEach(function (k) {
+      var n = String(k.kelompok || '').trim(), key = n.toLowerCase();
+      if (idx[key] === undefined) { idx[key] = g.length; g.push({ n: n, items: [] }); }
+      g[idx[key]].items.push(k);
+    });
+    return g;
+  }
+  function skCard(k, i) {
+    var lv = Math.min(5, Math.max(1, parseInt(k.level, 10) || 3)), L = t().lvl, dots = '';
+    for (var n = 1; n <= 5; n++) dots += '<i class="' + (n <= lv ? 'f' : '') + '" style="--i:' + n + '"></i>';
+    return '<div class="sk2 print-avoid"><div class="ico">' + ic(k.ikon || 'code', 22) + '</div><div class="inf"><b>' + esc(k.nama) + '</b>' +
+      (k.keterangan ? '<p>' + esc(k.keterangan) + '</p>' : '') +
+      '<div class="lv" role="img" aria-label="' + esc(k.nama) + ': ' + esc(L[lv - 1]) + '"><span class="dots">' + dots + '</span><em>' + esc(L[lv - 1]) + '</em></div></div></div>';
+  }
   function sSkills(d, cls) {
-    return '<section id="skills" class="s ' + cls + '"><div class="wrap">' + heading('skills', true, true) + '<div class="skills">' +
-      d.keahlian.map(function (k) { return '<div class="sk"><div class="t">' + ic(k.ikon || 'code', 28) + '</div><span>' + esc(k.nama) + '</span><div class="bar" role="img" aria-label="' + esc(k.nama) + ' ' + (Number(k.level) || 3) + '/5"><i style="width:' + (Math.min(5, Math.max(1, Number(k.level) || 3)) * 20) + '%"></i></div></div>'; }).join('') + '</div></div></section>';
+    var g = grupSkill(d.keahlian);
+    return '<section id="skills" class="s ' + cls + '"><div class="wrap">' + heading('skills', true, true) + '<div class="skg pre">' +
+      g.map(function (x) {
+        return '<div class="skgrp">' + (x.n ? '<h3 class="skh"><span>' + esc(x.n) + '</span></h3>' : '') + '<div class="sklist">' + x.items.map(skCard).join('') + '</div></div>';
+      }).join('') + '</div></div></section>';
+  }
+  function initSk() {
+    var el = document.querySelector('.skg.pre'); if (!el) return;
+    var go = function () { el.classList.remove('pre'); };
+    if (!('IntersectionObserver' in window)) return go();
+    var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { go(); io.disconnect(); } }, { threshold: .15 });
+    io.observe(el);
   }
   function sProj(d, cls) {
     var x = t();
@@ -175,7 +202,7 @@
       '<div class="rt"><button class="lnk" data-act="privacy">' + esc(x.privacy) + '</button><a class="up" href="#hero" aria-label="' + esc(x.top) + '">' + ic('arrowup', 20) + '</a></div></div></footer>' +
       '<dialog class="dlg" id="pv" aria-labelledby="pvT"><h2 id="pvT">' + esc(x.privacy) + '</h2><p>' + esc(k.privacy_text || '') + '</p><button class="btn btn-p" data-act="closepv">' + esc(x.close) + '</button></dialog>';
     var app = $('#app'); app.innerHTML = nav + '<main id="main">' + body + '</main>' + foot; app.removeAttribute('aria-busy');
-    meta(d); spy(); initGal(); mountPrint(d);
+    meta(d); spy(); initGal(); initSk(); mountPrint(d);
   }
 
   function meta(d) {
@@ -289,7 +316,7 @@
     var edu = d.pendidikan.map(function (e) {
       return '<article class="kle"><div class="klh"><span><b>' + esc(e.institusi) + '</b>' + (e.jurusan ? ', ' + esc(e.jurusan) : '') + (e.ipk ? ' — ' + esc(x.gpa) + ' ' + esc(e.ipk) : '') + '</span><time>' + esc(e.tahun) + '</time></div></article>';
     }).join('');
-    var sk = d.keahlian.length ? '<p class="klsk">' + d.keahlian.map(function (k) { return esc(k.nama); }).join('  •  ') + '</p>' : '';
+    var sk = grupSkill(d.keahlian).map(function (g) { return '<p class="klsk">' + (g.n ? '<b>' + esc(g.n) + ': </b>' : '') + g.items.map(function (k) { return esc(k.nama); }).join('  •  ') + '</p>'; }).join('');
     var ce = d.sertifikat.map(function (c) { return '<li><b>' + esc(c.nama) + '</b>' + (c.penerbit ? ', ' + esc(c.penerbit) : '') + (c.tahun ? ' (' + esc(c.tahun) + ')' : '') + '</li>'; }).join('');
     var pj = d.proyek.map(function (r) { return '<article class="kle"><div class="klh"><span><b>' + esc(r.judul) + '</b>' + (r.tag ? ' — ' + esc(r.tag) : '') + '</span><time>' + esc(r.tahun) + '</time></div>' + (r.deskripsi ? '<p>' + esc(r.deskripsi) + '</p>' : '') + '</article>'; }).join('');
     return cvWrap('t-klasik', '<div class="klx"><header class="klhd"><h1>' + esc(p.nama) + '</h1><p class="kljob">' + esc(p.jabatan) + '</p><p class="klct">' + b.kontak.map(esc).join('  |  ') + '</p></header>' +
