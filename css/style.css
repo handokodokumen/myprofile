@@ -513,3 +513,24 @@ section.arrive .sh .hl { animation: hlp 1.1s ease-out; }
 @media (max-width: 560px) { .xabi { padding-left: 18px; } .xah { padding: 12px 14px; } }
 @media print { .xpan { display: block !important; box-shadow: none; margin-bottom: 10px; } .xtabs { display: none; } .xab { grid-template-rows: 1fr !important; } }
 @media (prefers-reduced-motion: reduce) { .xpan.on { animation: none; } .xab, .xchev { transition: none; } }
+
+/* ===== Hero hidup ===== */
+@property --ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+.hero .role { min-height: 28px; position: relative; }
+.hero .role .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.hero .role .caret { display: inline-block; width: 2px; height: 1.05em; margin-left: 3px; vertical-align: -.15em; background: var(--primary); animation: blink 1s steps(1) infinite; }
+.hero .role.still .caret { animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.hero-t > * { animation: hup .7s cubic-bezier(.2,.7,.2,1) both; }
+.hero-t > :nth-child(2) { animation-delay: .08s; } .hero-t > :nth-child(3) { animation-delay: .16s; } .hero-t > :nth-child(4) { animation-delay: .24s; } .hero-t > :nth-child(5) { animation-delay: .32s; }
+@keyframes hup { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.photo-w { perspective: 900px; }
+.photo { animation: pin 1s cubic-bezier(.2,.8,.2,1) .15s both, flt 6.5s ease-in-out 1.2s infinite; }
+@keyframes pin { from { opacity: 0; transform: translateY(30px) scale(.92) rotate(-2.5deg); } to { opacity: 1; transform: none; } }
+@keyframes flt { 50% { transform: translateY(-9px); } }
+.photo::before { inset: -5px; transform: none; border-radius: calc(var(--r-lg) + 5px); background: conic-gradient(from var(--ang), var(--primary), transparent 22%, var(--primary-soft, var(--primary)) 45%, transparent 68%, var(--primary)); filter: blur(7px); opacity: .9; animation: spin 7s linear infinite; }
+@keyframes spin { to { --ang: 360deg; } }
+.photo .pf { transition: transform .25s ease-out; transform-style: preserve-3d; will-change: transform; }
+.photo .stat { animation: flt 5.5s ease-in-out .6s infinite reverse; }
+@media (prefers-reduced-motion: reduce) { .hero-t > *, .photo, .photo::before, .photo .stat, .hero .role .caret { animation: none !important; } }
+@media print { .hero .role .ty, .hero .role .caret { display: none; } .hero .role .sr { position: static; width: auto; height: auto; clip: auto; } .photo::before { display: none; } }
