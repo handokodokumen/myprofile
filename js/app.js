@@ -186,8 +186,8 @@
   }
   function sGallery(d, cls) {
     var g = d.galeri || [], x = t(), many = g.length > 1;
-    return '<section id="gallery" class="s ' + cls + ' no-print-sec"><div class="wrap">' + heading('gallery') + '<div class="gal" role="region" aria-roledescription="carousel" aria-label="' + esc(x.nav.gallery) + '">' +
-      '<div class="gtrack" tabindex="0">' + g.map(function (f, i) {
+    return '<section id="gallery" class="s ' + cls + ' no-print-sec"><div class="wrap">' + heading('gallery') + '<div class="gal' + (many ? '' : ' one') + '" role="region" aria-roledescription="carousel" aria-label="' + esc(x.nav.gallery) + '">' +
+      '<div class="gstage" tabindex="0">' + g.map(function (f, i) {
         var u = MP.img(f.gambar, 1000);
         return '<figure class="gs" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' / ' + g.length + '"><img src="' + esc(u) + '" alt="' + esc(f.keterangan || (x.nav.gallery + ' ' + (i + 1))) + '" loading="' + (i < 2 ? 'eager' : 'lazy') + '" decoding="async" draggable="false">' +
           (f.keterangan ? '<figcaption>' + esc(f.keterangan) + '</figcaption>' : '') + '</figure>';
@@ -262,32 +262,39 @@
   }
 
   /* ---------- galeri: geser otomatis, jeda saat disentuh/diarahkan/tab tersembunyi/di luar layar ---------- */
-  var galTimer = null, galIO = null;
-  function galStep(tr, dir) {
-    var sl = tr.children, n = sl.length; if (n < 2) return;
-    var w = sl[0].getBoundingClientRect().width + (parseFloat(getComputedStyle(tr).columnGap) || 0), cur = Math.round(tr.scrollLeft / w), nx = cur + dir;
-    var max = Math.round((tr.scrollWidth - tr.clientWidth) / w);
-    if (nx > max) nx = 0; else if (nx < 0) nx = max;
-    tr.scrollTo({ left: nx * w, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  var galTimer = null, galIO = null, galCur = 0;
+  /* Galeri 3D berputar: slide tengah menghadap depan, tetangganya miring ke belakang seperti kincir (coverflow) */
+  function galSet(st, i) {
+    var sl = st.children, n = sl.length; if (!n) return;
+    galCur = ((i % n) + n) % n;
+    Array.prototype.forEach.call(sl, function (el, k) {
+      var o = k - galCur; if (o > n / 2) o -= n; else if (o < -n / 2) o += n;
+      var a = Math.abs(o);
+      el.style.setProperty('--o', o); el.style.setProperty('--a', Math.min(a, 3));
+      el.style.zIndex = 10 - Math.min(a, 9); el.classList.toggle('act', o === 0); el.classList.toggle('hid', a > 2);
+      el.setAttribute('aria-hidden', o === 0 ? 'false' : 'true');
+    });
+    MP.$$('.gdots button', st.parentNode).forEach(function (b, k) { b.classList.toggle('on', k === galCur); b.setAttribute('aria-selected', k === galCur); });
   }
-  function galDots(tr) {
-    var dots = MP.$$('.gdots button', tr.parentNode), sl = tr.children; if (!dots.length) return;
-    var w = sl[0].getBoundingClientRect().width + (parseFloat(getComputedStyle(tr).columnGap) || 0), i = Math.min(Math.round(tr.scrollLeft / w), dots.length - 1);
-    dots.forEach(function (b, k) { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', k === i); });
-  }
+  function galStep(st, dir) { if (st && st.children.length > 1) galSet(st, galCur + dir); }
   function initGal() {
     clearInterval(galTimer); if (galIO) galIO.disconnect();
-    var tr = $('.gtrack'); if (!tr) return;
-    var pause = false, visible = true, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    tr.addEventListener('scroll', function () { galDots(tr); }, { passive: true });
-    ['mouseenter', 'focusin', 'touchstart'].forEach(function (ev) { tr.parentNode.addEventListener(ev, function () { pause = true; }, { passive: true }); });
-    ['mouseleave', 'focusout'].forEach(function (ev) { tr.parentNode.addEventListener(ev, function () { pause = false; }); });
-    tr.parentNode.addEventListener('touchend', function () { setTimeout(function () { pause = false; }, 4000); }, { passive: true });
-    tr.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') { e.preventDefault(); galStep(tr, 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); galStep(tr, -1); } });
-    if ('IntersectionObserver' in window) { galIO = new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }, { threshold: .25 }); galIO.observe(tr); }
-    var cek = function () { tr.parentNode.classList.toggle('static', tr.scrollWidth <= tr.clientWidth + 2); };
-    cek(); addEventListener('resize', cek); galDots(tr);
-    if (!reduce && tr.children.length > 1) galTimer = setInterval(function () { if (!pause && visible && !document.hidden) galStep(tr, 1); }, 4500);
+    var st = $('.gstage'); if (!st) return;
+    var pause = false, visible = true, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, host = st.parentNode;
+    galSet(st, 0);
+    ['mouseenter', 'focusin'].forEach(function (ev) { host.addEventListener(ev, function () { pause = true; }); });
+    ['mouseleave', 'focusout'].forEach(function (ev) { host.addEventListener(ev, function () { pause = false; }); });
+    st.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') { e.preventDefault(); galStep(st, 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); galStep(st, -1); } });
+    st.addEventListener('click', function (e) {                        // klik foto samping = putar ke foto itu
+      var f = e.target.closest && e.target.closest('.gs'); if (!f || f.classList.contains('act') || f.classList.contains('hid')) return;
+      galSet(st, Array.prototype.indexOf.call(st.children, f));
+    });
+    var x0 = null;                                                     // geser jari / mouse
+    st.addEventListener('pointerdown', function (e) { x0 = e.clientX; pause = true; });
+    st.addEventListener('pointerup', function (e) { if (x0 !== null && Math.abs(e.clientX - x0) > 40) galStep(st, e.clientX < x0 ? 1 : -1); x0 = null; setTimeout(function () { pause = false; }, 3500); });
+    st.addEventListener('pointercancel', function () { x0 = null; });
+    if ('IntersectionObserver' in window) { galIO = new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }, { threshold: .25 }); galIO.observe(st); }
+    if (!reduce && st.children.length > 1) galTimer = setInterval(function () { if (!pause && visible && !document.hidden) galStep(st, 1); }, 4200);
   }
 
   var io = null;
@@ -418,8 +425,8 @@
       var mo = $('#aboutMore'), open = mo.hidden; mo.hidden = !open; b.setAttribute('aria-expanded', open);
       b.innerHTML = esc(open ? t().readLess : t().readMore) + ic(open ? 'up' : 'down', 16);
     }
-    else if (act === 'gprev' || act === 'gnext') galStep($('.gtrack'), act === 'gnext' ? 1 : -1);
-    else if (act === 'gdot') { var tr = $('.gtrack'), w = tr.children[0].getBoundingClientRect().width + (parseFloat(getComputedStyle(tr).columnGap) || 0); tr.scrollTo({ left: (+b.getAttribute('data-i')) * w, behavior: 'smooth' }); }
+    else if (act === 'gprev' || act === 'gnext') galStep($('.gstage'), act === 'gnext' ? 1 : -1);
+    else if (act === 'gdot') galSet($('.gstage'), +b.getAttribute('data-i'));
     else if (act === 'privacy') { var d = $('#pv'); d.showModal ? d.showModal() : d.setAttribute('open', ''); }
     else if (act === 'closepv') $('#pv').close();
     else if (act === 'mode') {
