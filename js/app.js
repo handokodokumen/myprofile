@@ -10,7 +10,7 @@
       nav: { about: 'Tentang', gallery: 'Galeri', experience: 'Pengalaman', skills: 'Keahlian', projects: 'Proyek', education: 'Pendidikan', certifications: 'Sertifikat', contact: 'Kontak' },
       h: { gallery: ['Galeri ', 'Foto'], about: ['Kenali ', 'saya'], experience: ['Pengalaman ', 'Kerja'], skills: ['Keahlian ', 'Teknis'], projects: ['Proyek ', 'Unggulan'], education: ['Pendidikan ', 'Saya'], certifications: ['Sertifi', 'kat'], contact: ['Mari Bekerja ', 'Bersama'] },
       sub: { skills: 'Alat, kerangka kerja, dan keahlian yang saya pakai sehari-hari.', projects: 'Pilihan karya yang pernah saya bangun.' },
-      hi: 'Halo, saya ', avail: 'Terbuka untuk Peluang', viewProj: 'Lihat Proyek', contactMe: 'Hubungi Saya', dl: 'Unduh CV', moreAbout: 'Lihat Pengalaman', lvl: ['Pemula', 'Dasar', 'Menengah', 'Mahir', 'Ahli'], readMore: 'Baca selengkapnya', readLess: 'Tampilkan lebih sedikit', glance: 'Informasi Singkat', pr: { yrs: 'Tahun Pengalaman', pos: 'Posisi', crt: 'Sertifikasi', prj: 'Proyek', contact: 'Kontak', sum: 'Ringkasan Profil', exp: 'Pengalaman Kerja', edu: 'Pendidikan', skills: 'Keahlian', cert: 'Sertifikasi', proj: 'Proyek', now: 'Sekarang', gpa: 'IPK' },
+      hi: 'Halo, saya ', avail: 'Terbuka untuk Peluang', viewProj: 'Lihat Proyek', contactMe: 'Hubungi Saya', dl: 'Unduh CV', moreAbout: 'Lihat Pengalaman', xmore: 'Lihat {n} poin lagi', lvl: ['Pemula', 'Dasar', 'Menengah', 'Mahir', 'Ahli'], readMore: 'Baca selengkapnya', readLess: 'Tampilkan lebih sedikit', glance: 'Informasi Singkat', pr: { co: 'Perusahaan', yr: 'th', mo: 'bln', cur: 'Saat ini', yrs: 'Tahun Pengalaman', pos: 'Posisi', crt: 'Sertifikasi', prj: 'Proyek', contact: 'Kontak', sum: 'Ringkasan Profil', exp: 'Pengalaman Kerja', edu: 'Pendidikan', skills: 'Keahlian', cert: 'Sertifikasi', proj: 'Proyek', now: 'Sekarang', gpa: 'IPK' },
       info: { nama: 'Nama', email: 'Email', lokasi: 'Lokasi', telepon: 'Telepon', pendidikan: 'Pendidikan', ipk: 'IPK / Nilai' },
       demo: 'Live Demo', code: 'Lihat Kode', feat: 'Unggulan', now: 'Sekarang', cred: 'Lihat Kredensial',
       cta: 'Sedang mencari kolaborasi, proyek, atau peluang baru? Mari berdiskusi.', sendMail: 'Kirim Email', li: 'Hubungi via LinkedIn',
@@ -23,7 +23,7 @@
       nav: { about: 'About', gallery: 'Gallery', experience: 'Experience', skills: 'Skills', projects: 'Projects', education: 'Education', certifications: 'Certifications', contact: 'Contact' },
       h: { gallery: ['Photo ', 'Gallery'], about: ['Get to know ', 'me'], experience: ['Work ', 'Experience'], skills: ['Technical ', 'Skills'], projects: ['Featured ', 'Projects'], education: ['My ', 'Education'], certifications: ['Certifi', 'cations'], contact: ["Let's Work ", 'Together'] },
       sub: { skills: 'Core tools, frameworks, and craft I use every day.', projects: 'Selected work I have built.' },
-      hi: "Hi, I'm ", avail: 'Available for Opportunities', viewProj: 'View My Projects', contactMe: 'Contact Me', dl: 'Download CV', moreAbout: 'My Experience', lvl: ['Beginner', 'Basic', 'Intermediate', 'Advanced', 'Expert'], readMore: 'Read more', readLess: 'Show less', glance: 'At a Glance', pr: { yrs: 'Years Experience', pos: 'Roles', crt: 'Certifications', prj: 'Projects', contact: 'Contact', sum: 'Profile Summary', exp: 'Work Experience', edu: 'Education', skills: 'Skills', cert: 'Certifications', proj: 'Projects', now: 'Present', gpa: 'GPA' },
+      hi: "Hi, I'm ", avail: 'Available for Opportunities', viewProj: 'View My Projects', contactMe: 'Contact Me', dl: 'Download CV', moreAbout: 'My Experience', xmore: 'Show {n} more points', lvl: ['Beginner', 'Basic', 'Intermediate', 'Advanced', 'Expert'], readMore: 'Read more', readLess: 'Show less', glance: 'At a Glance', pr: { co: 'Companies', yr: 'yr', mo: 'mo', cur: 'Current', yrs: 'Years Experience', pos: 'Roles', crt: 'Certifications', prj: 'Projects', contact: 'Contact', sum: 'Profile Summary', exp: 'Work Experience', edu: 'Education', skills: 'Skills', cert: 'Certifications', proj: 'Projects', now: 'Present', gpa: 'GPA' },
       info: { nama: 'Name', email: 'Email', lokasi: 'Location', telepon: 'Phone', pendidikan: 'Education', ipk: 'GPA / Score' },
       demo: 'Live Demo', code: 'View Code', feat: 'Featured', now: 'Present', cred: 'View Credential',
       cta: "Looking for collaboration, a project, or a new opportunity? Let's talk.", sendMail: 'Send Email', li: 'Connect on LinkedIn',
@@ -99,9 +99,89 @@
       '<aside class="pcard" aria-label="' + esc(x.glance) + '"><h3>' + esc(x.glance) + '</h3><ul>' + rows + '</ul>' +
       '<div class="acts no-print"><a class="btn btn-p" href="#contact">' + esc(x.contactMe) + '</a>' + (d.pengalaman.length ? '<a class="btn btn-s" href="#experience">' + esc(x.moreAbout) + '</a>' : '') + '</div></aside></div></section>';
   }
+  /* ---- Pengalaman: kelompok per perusahaan (kenaikan jabatan terlihat jelas), durasi, poin dilipat ---- */
+  function ym(v) { var m = /^(\d{4})-(\d{1,2})/.exec(String(v || '')); return m ? (+m[1]) * 12 + (+m[2]) - 1 : null; }
+  function nowYm() { var n = new Date(); return n.getFullYear() * 12 + n.getMonth(); }
+  function durasi(mo) {
+    if (mo === null || mo < 1) return '';
+    var y = Math.floor(mo / 12), m = mo % 12, x = t().pr, o = [];
+    if (y) o.push(y + ' ' + x.yr); if (m) o.push(m + ' ' + x.mo);
+    return o.join(' ');
+  }
+  function span(a, b) { var s = ym(a), e = b ? ym(b) : nowYm(); return s === null || e === null ? null : Math.max(1, e - s + 1); }
+  function richX(desc) {
+    var h = rich(desc), m = h.match(/<ul class="pts">([\s\S]*)<\/ul>/); if (!m) return h;
+    var lis = m[1].split('</li>').filter(Boolean).map(function (x) { return x + '</li>'; }); if (lis.length <= 4) return h;
+    var rest = lis.length - 3, nm = t().xmore.replace('{n}', rest);
+    return h.replace(m[0], '<ul class="pts">' + lis.slice(0, 3).join('') + lis.slice(3).map(function (x) { return x.replace('<li>', '<li class="xm" hidden>'); }).join('') + '</ul>' +
+      '<button class="xmb no-print" type="button" data-act="xmore" aria-expanded="false" data-n="' + rest + '">' + esc(nm) + ic('down', 15) + '</button>');
+  }
+  function grupExp(list) {
+    var g = [];
+    list.forEach(function (e) {
+      var k = String(e.perusahaan || '').trim().toLowerCase(), last = g[g.length - 1];
+      if (last && last.k === k) last.items.push(e); else g.push({ k: k, n: e.perusahaan, items: [e] });
+    });
+    return g;
+  }
+  /* ---- gaya alternatif: Interaktif (daftar posisi + panel detail) dan Akordeon (daftar lipat) ---- */
+  function expItems(d) {
+    return d.pengalaman.map(function (e) {
+      var du = durasi(span(e.mulai, e.selesai));
+      return { e: e, on: !e.selesai, du: du, per: periode(e.mulai, e.selesai) };
+    });
+  }
+  function expBody(it) {
+    var e = it.e;
+    return '<div class="xmeta"><span class="xp">' + esc(it.per) + '</span>' + (it.du ? '<span class="xdu">' + esc(it.du) + '</span>' : '') + (it.on ? '<span class="xnow">' + esc(t().pr.cur) + '</span>' : '') + '</div><div class="xb bx">' + rich(e.deskripsi) + '</div>';
+  }
+  function sExpInteraktif(d, cls, sum) {
+    var its = expItems(d), act = Math.max(0, its.map(function (i) { return i.on; }).indexOf(true));
+    return '<section id="experience" class="s ' + cls + '"><div class="wrap">' + heading('experience') + sum + '<div class="xi" data-act-i="' + act + '">' +
+      '<div class="xtabs" role="tablist" aria-orientation="vertical">' + its.map(function (it, i) {
+        return '<button class="xtab' + (i === act ? ' on' : '') + (it.on ? ' cur' : '') + '" role="tab" type="button" data-act="xtab" data-i="' + i + '" aria-selected="' + (i === act) + '"><span class="xtd"></span><span class="xtt"><b>' + esc(it.e.posisi) + '</b><small>' + esc(it.e.perusahaan) + ' · ' + esc(it.per) + '</small></span></button>';
+      }).join('') + '</div><div class="xpanels">' + its.map(function (it, i) {
+        return '<article class="xpan' + (i === act ? ' on' : '') + '" role="tabpanel"><header class="xgh"><span class="xlogo" aria-hidden="true">' + esc(initials(it.e.perusahaan)) + '</span><div class="xgt"><h3>' + esc(it.e.posisi) + '</h3><small>' + esc(it.e.perusahaan) + '</small></div></header>' + expBody(it) + '</article>';
+      }).join('') + '</div></div></div></section>';
+  }
+  function sExpAkordeon(d, cls, sum) {
+    var its = expItems(d), act = Math.max(0, its.map(function (i) { return i.on; }).indexOf(true));
+    return '<section id="experience" class="s ' + cls + '"><div class="wrap">' + heading('experience') + sum + '<div class="xa">' + its.map(function (it, i) {
+      var open = i === act;
+      return '<div class="xai' + (open ? ' open' : '') + (it.on ? ' cur' : '') + '"><button class="xah" type="button" data-act="xacc" aria-expanded="' + open + '"><span class="xlogo" aria-hidden="true">' + esc(initials(it.e.perusahaan)) + '</span><span class="xtt"><b>' + esc(it.e.posisi) + '</b><small>' + esc(it.e.perusahaan) + ' · ' + esc(it.per) + (it.du ? ' · ' + esc(it.du) : '') + '</small></span>' + (it.on ? '<span class="xnow">' + esc(t().pr.cur) + '</span>' : '') + '<span class="xchev">' + ic('down', 18) + '</span></button>' +
+        '<div class="xab"><div class="xabi">' + expBody(it) + '</div></div></div>';
+    }).join('') + '</div></div></section>';
+  }
   function sExp(d, cls) {
-    return '<section id="experience" class="s ' + cls + '"><div class="wrap">' + heading('experience') + '<div class="tl">' +
-      d.pengalaman.map(function (e) { return '<div class="ti print-avoid"><div class="yr">' + esc(periode(e.mulai, e.selesai)) + '</div><div class="bx"><h3>' + esc(e.posisi) + '</h3><p style="color:var(--text);font-weight:500">' + esc(e.perusahaan) + '</p>' + rich(e.deskripsi) + '</div></div>'; }).join('') + '</div></div></section>';
+    var gaya = String((d.profil || {}).exp_gaya || '').toLowerCase();
+    if (gaya === 'interaktif' || gaya === 'akordeon') {
+      var x0 = t().pr, st = d.pengalaman.map(function (e) { return ym(e.mulai); }).filter(function (n) { return n !== null; }), n0 = grupExp(d.pengalaman).length;
+      var tot0 = st.length ? Math.floor((nowYm() - Math.min.apply(null, st)) / 12) : 0, sx = function (n, l) { return '<div><b>' + esc(n) + '</b><span>' + esc(l) + '</span></div>'; };
+      var sum0 = '<div class="xsum">' + (tot0 ? sx(tot0 + '+', x0.yrs) : '') + sx(n0, x0.co) + sx(d.pengalaman.length, x0.pos) + '</div>';
+      return gaya === 'interaktif' ? sExpInteraktif(d, cls, sum0) : sExpAkordeon(d, cls, sum0);
+    }
+    return sExpKartu(d, cls);
+  }
+  function sExpKartu(d, cls) {
+    var x = t().pr, g = grupExp(d.pengalaman), starts = d.pengalaman.map(function (e) { return ym(e.mulai); }).filter(function (n) { return n !== null; });
+    var tot = starts.length ? Math.floor((nowYm() - Math.min.apply(null, starts)) / 12) : 0;
+    var stat = function (n, l) { return '<div><b>' + esc(n) + '</b><span>' + esc(l) + '</span></div>'; };
+    var sum = '<div class="xsum">' + (tot ? stat(tot + '+', x.yrs) : '') + stat(g.length, x.co) + stat(d.pengalaman.length, x.pos) + '</div>';
+    return '<section id="experience" class="s ' + cls + '"><div class="wrap">' + heading('experience') + sum + '<div class="xl">' +
+      g.map(function (c) {
+        var a = c.items[c.items.length - 1], z = c.items[0];                       // urutan data: terlama → terbaru atau sebaliknya
+        var starts2 = c.items.map(function (e) { return ym(e.mulai); }).filter(function (n) { return n !== null; }), minS = starts2.length ? Math.min.apply(null, starts2) : null;
+        var cur = c.items.some(function (e) { return !e.selesai; }), ends = c.items.map(function (e) { return e.selesai ? ym(e.selesai) : nowYm(); }).filter(function (n) { return n !== null; });
+        var tt = minS !== null && ends.length ? Math.max.apply(null, ends) - minS + 1 : null;
+        var mulaiG = c.items.reduce(function (p, e) { return !p || (e.mulai && e.mulai < p) ? e.mulai : p; }, ''), selG = cur ? '' : c.items.reduce(function (p, e) { return e.selesai && e.selesai > p ? e.selesai : p; }, '');
+        return '<article class="xg"><header class="xgh"><span class="xlogo" aria-hidden="true">' + esc(initials(c.n)) + '</span><div class="xgt"><h3>' + esc(c.n) + '</h3><small>' + esc(periode(mulaiG, selG)) + (tt ? ' · ' + esc(durasi(tt)) : '') + '</small></div>' +
+          (c.items.length > 1 ? '<span class="xcnt">' + c.items.length + ' ' + esc(x.pos) + '</span>' : '') + '</header>' +
+          '<ol class="xr' + (c.items.length > 1 ? ' multi' : '') + '">' + c.items.map(function (e) {
+            var on = !e.selesai, du = durasi(span(e.mulai, e.selesai));
+            return '<li class="xrole print-avoid' + (on ? ' cur' : '') + '"><span class="xdot" aria-hidden="true"></span><div class="xrh"><h4>' + esc(e.posisi) + '</h4>' + (on ? '<span class="xnow">' + esc(x.cur) + '</span>' : '') + '</div>' +
+              '<div class="xmeta"><span class="xp">' + esc(periode(e.mulai, e.selesai)) + '</span>' + (du ? '<span class="xdu">' + esc(du) + '</span>' : '') + '</div><div class="xb bx">' + richX(e.deskripsi) + '</div></li>';
+          }).join('') + '</ol></article>';
+      }).join('') + '</div></div></section>';
   }
   /* kelompokkan keahlian per bidang; bila tidak ada yang punya kelompok, tampil datar tanpa judul */
   function grupSkill(list) {
@@ -129,7 +209,7 @@
   }
   /* ---------- gerak halus: muncul saat digulir, bar kemajuan, sorotan saat menu diklik, riak tombol ---------- */
   var animDone = false, rvIO = null;
-  var RV = '.sh, .about .story, .pcard, .pc, .cc, .edu, .ti, .sk2, .skh, .gal, .stat, .cta, .card.info';
+  var RV = '.sh, .xsum, .xg, .xi, .xa, .about .story, .pcard, .pc, .cc, .edu, .ti, .sk2, .skh, .gal, .stat, .cta, .card.info';
   function initMotion() {
     var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, els = MP.$$(RV);
     if (rvIO) rvIO.disconnect();
@@ -426,6 +506,23 @@
     if (!b) return;
     var act = b.getAttribute('data-act');
     if (act === 'dl') download();
+    else if (act === 'xtab') {
+      var box = b.closest('.xi'), ix = +b.getAttribute('data-i');
+      MP.$$('.xtab', box).forEach(function (el, k) { el.classList.toggle('on', k === ix); el.setAttribute('aria-selected', k === ix); });
+      MP.$$('.xpan', box).forEach(function (el, k) { el.classList.toggle('on', k === ix); });
+      if (matchMedia('(max-width: 859px)').matches) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+    }
+    else if (act === 'xacc') {
+      var it = b.closest('.xai'), was = it.classList.contains('open');
+      MP.$$('.xai.open', it.parentNode).forEach(function (o) { o.classList.remove('open'); MP.$('.xah', o).setAttribute('aria-expanded', 'false'); });
+      if (!was) { it.classList.add('open'); b.setAttribute('aria-expanded', 'true'); }
+    }
+    else if (act === 'xmore') {
+      var rl = b.closest('.xrole'), open2 = b.getAttribute('aria-expanded') !== 'true';
+      MP.$$('.xm', rl).forEach(function (li) { li.hidden = !open2; });
+      b.setAttribute('aria-expanded', open2); b.classList.toggle('open', open2);
+      b.innerHTML = esc(open2 ? t().readLess : t().xmore.replace('{n}', b.getAttribute('data-n'))) + ic(open2 ? 'up' : 'down', 15);
+    }
     else if (act === 'aboutmore') {
       var mo = $('#aboutMore'), open = mo.hidden; mo.hidden = !open; b.setAttribute('aria-expanded', open);
       b.innerHTML = esc(open ? t().readLess : t().readMore) + ic(open ? 'up' : 'down', 16);
