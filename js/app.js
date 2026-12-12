@@ -127,6 +127,44 @@
         return '<div class="skgrp">' + (x.n ? '<h3 class="skh"><span>' + esc(x.n) + '</span></h3>' : '') + '<div class="sklist">' + x.items.map(skCard).join('') + '</div></div>';
       }).join('') + '</div></div></section>';
   }
+  /* ---------- gerak halus: muncul saat digulir, bar kemajuan, sorotan saat menu diklik, riak tombol ---------- */
+  var animDone = false, rvIO = null;
+  var RV = '.sh, .about .story, .pcard, .pc, .cc, .edu, .ti, .sk2, .skh, .gal, .stat, .cta, .card.info';
+  function initMotion() {
+    var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, els = MP.$$(RV);
+    if (rvIO) rvIO.disconnect();
+    if (reduce || animDone || !('IntersectionObserver' in window)) { animDone = true; return; }     // render ulang (data segar) tidak mengulang animasi
+    document.documentElement.classList.add('mo');
+    rvIO = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); rvIO.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: .08 });
+    var last = null, n = 0;
+    els.forEach(function (el) {
+      var p = el.parentNode; if (p !== last) { last = p; n = 0; }
+      el.classList.add('rv'); el.style.setProperty('--d', Math.min(n++, 5) * 70 + 'ms'); rvIO.observe(el);
+    });
+    setTimeout(function () { animDone = true; }, 1200);
+    setTimeout(function () { MP.$$('.rv:not(.in)').forEach(function (el) { var r = el.getBoundingClientRect(); if (r.top < innerHeight) el.classList.add('in'); }); }, 1500);   // jaring pengaman
+  }
+  function initProgress() {
+    var bar = document.getElementById('sprog'); if (!bar) { bar = document.createElement('div'); bar.id = 'sprog'; bar.setAttribute('aria-hidden', 'true'); document.body.appendChild(bar); }
+    var tick = false;
+    function upd() { tick = false; var h = document.documentElement.scrollHeight - innerHeight; bar.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, scrollY / h) : 0) + ')'; }
+    addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true }); upd();
+  }
+  function initClickFx() {
+    document.addEventListener('pointerdown', function (e) {        // riak di tombol
+      var b = e.target.closest && e.target.closest('.btn'); if (!b || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var r = b.getBoundingClientRect(), s = document.createElement('span'), m = Math.max(r.width, r.height) * 1.6;
+      s.className = 'rip'; s.style.cssText = 'width:' + m + 'px;height:' + m + 'px;left:' + (e.clientX - r.left - m / 2) + 'px;top:' + (e.clientY - r.top - m / 2) + 'px';
+      b.appendChild(s); setTimeout(function () { s.remove(); }, 650);
+    }, { passive: true });
+    document.addEventListener('click', function (e) {              // menu diklik: bagian tujuan "menyapa"
+      var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return;
+      var id = (a.getAttribute('href') || '').slice(1), sec = id && document.getElementById(id); if (!sec) return;
+      sec.classList.remove('arrive'); void sec.offsetWidth; sec.classList.add('arrive'); setTimeout(function () { sec.classList.remove('arrive'); }, 1500);
+    });
+  }
   function initSk() {
     var el = document.querySelector('.skg.pre'); if (!el) return;
     var go = function () { el.classList.remove('pre'); };
@@ -159,8 +197,15 @@
       '</div></div></section>';
   }
   function sEdu(d, cls) {
-    return '<section id="education" class="s ' + cls + '"><div class="wrap">' + heading('education') + '<div class="tl">' +
-      d.pendidikan.map(function (e) { return '<div class="ti"><div class="yr">' + esc(e.tahun) + '</div><div class="bx"><div class="cd"><div><h3>' + esc(e.institusi) + '</h3>' + (e.jurusan ? '<p>' + esc(e.jurusan) + '</p>' : '') + '</div>' + (e.ipk ? '<span class="chip">' + esc(e.ipk) + '</span>' : '') + '</div></div></div>'; }).join('') + '</div></div></section>';
+    var one = d.pendidikan.length === 1;
+    return '<section id="education" class="s ' + cls + '"><div class="wrap">' + heading('education') + '<div class="edus' + (one ? ' one' : '') + '">' +
+      d.pendidikan.map(function (e) {
+        var f = MP.img(e.foto, 1000);
+        return '<article class="edu print-avoid"><div class="em' + (f ? '' : ' no') + '">' + (f ? '<img src="' + esc(f) + '" alt="' + esc(e.institusi) + '" loading="lazy" decoding="async">' : '<span class="cap">' + ic('cap', 56) + '</span>') +
+          '<span class="yrb">' + esc(e.tahun) + '</span></div>' +
+          '<div class="eb"><span class="ei">' + ic('cap', 18) + '</span><h3>' + esc(e.institusi) + '</h3>' + (e.jurusan ? '<p>' + esc(e.jurusan) + '</p>' : '') +
+          (e.ipk ? '<div class="gpa"><small>' + esc(t().pr.gpa) + '</small><b>' + esc(e.ipk) + '</b></div>' : '') + '</div></article>';
+      }).join('') + '</div></div></section>';
   }
   function sCert(d, cls) {
     return '<section id="certifications" class="s ' + cls + '"><div class="wrap">' + heading('certifications') + '<div class="certs">' +
@@ -202,7 +247,7 @@
       '<div class="rt"><button class="lnk" data-act="privacy">' + esc(x.privacy) + '</button><a class="up" href="#hero" aria-label="' + esc(x.top) + '">' + ic('arrowup', 20) + '</a></div></div></footer>' +
       '<dialog class="dlg" id="pv" aria-labelledby="pvT"><h2 id="pvT">' + esc(x.privacy) + '</h2><p>' + esc(k.privacy_text || '') + '</p><button class="btn btn-p" data-act="closepv">' + esc(x.close) + '</button></dialog>';
     var app = $('#app'); app.innerHTML = nav + '<main id="main">' + body + '</main>' + foot; app.removeAttribute('aria-busy');
-    meta(d); spy(); initGal(); initSk(); mountPrint(d);
+    meta(d); spy(); initGal(); initSk(); initMotion(); mountPrint(d);
   }
 
   function meta(d) {
@@ -404,5 +449,6 @@
       hitung();
     }).catch(function (e) { if (!cur) showErr(e.message); });
   }
+  initProgress(); initClickFx();
   boot();
 })();
