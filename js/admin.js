@@ -27,7 +27,8 @@
       title: function (r) { return r.posisi; }, sub: function (r) { return r.perusahaan; }, meta: function (r) { return bln(r.mulai) + ' – ' + (r.selesai ? bln(r.selesai) : 'Sekarang'); } },
     Pendidikan: { noun: 'pendidikan', fields: [
       { k: 'institusi', l: 'Institusi', req: 1, max: 120 }, { k: 'jurusan', l: 'Jurusan / Gelar', max: 160 },
-      { k: 'tahun', l: 'Tahun', req: 1, max: 30, hint: 'Contoh: 2017 – 2021' }, { k: 'ipk', l: 'IPK / Nilai (opsional)', max: 30, hint: 'Contoh: 3.70 / 4.00' }],
+      { k: 'tahun', l: 'Tahun', req: 1, max: 30, hint: 'Contoh: 2017 – 2021' }, { k: 'ipk', l: 'IPK / Nilai (opsional)', max: 30, hint: 'Contoh: 3.70 / 4.00' },
+      { k: 'foto', l: 'Foto kampus (opsional)', type: 'image', w: 1200, hint: 'Foto gedung/gerbang kampus. Tampil sebagai sampul kartu pendidikan.' }],
       title: function (r) { return r.institusi; }, sub: function (r) { return r.jurusan; }, meta: function (r) { return r.tahun + (r.ipk ? ' · ' + r.ipk : ''); } },
     Keahlian: { noun: 'keahlian', fields: [
       { k: 'nama', l: 'Nama keahlian', req: 1, max: 40 }, { k: 'ikon', l: 'Ikon', type: 'icon' }, { k: 'level', l: 'Tingkat kemahiran', type: 'level' },
@@ -395,6 +396,12 @@
     }).join('');
     if (d) { var k = d.konfigurasi; $('#sbTheme').textContent = k.theme_preset || 'Kustom'; $('#sbDot').style.background = k.theme_primary; $('#sbLogo').textContent = (k.logo_inisial || 'MP').slice(0, 3); }
   }
+  /* transisi pindah menu: konten sudah ada seketika, hanya meluncur halus (transform/opacity, ±220 ms) */
+  function pageIn(view) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    view.classList.remove('pgin'); void view.offsetWidth; view.classList.add('pgin');
+    var i = 0; Array.prototype.forEach.call(view.querySelectorAll('.card, .list .it, .pgh'), function (n) { if (i < 14) n.style.setProperty('--d', (i++ * 28) + 'ms'); });
+  }
   function renderRoute(keepScroll) {
     S.route = routeFromHash();
     var r = ROUTES.filter(function (x) { return x.id === S.route; })[0], view = $('#view'), y = window.scrollY;
@@ -406,6 +413,7 @@
       case 'statistics': html = vStats(); break; case 'settings': html = vSettings(); break; default: html = vList(S.route);
     }
     view.innerHTML = html;
+    if (!keepScroll) pageIn(view);
     if (S.route === 'theme') updateThemeUI(true);
     if (S.route === 'profile') { bindFprev($('#pf')); }
     if (S.route === 'profile') bindDirty($('#pf'), PROFIL, S.data.profil, $('#pfSave'));
