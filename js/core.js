@@ -140,6 +140,7 @@
     right: '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>',
     menu: '<line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>',
     x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+    cap: '<path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/><line x1="22" y1="10" x2="22" y2="16"/>',
     shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
     helmet: '<path d="M4 16v-2a8 8 0 0 1 16 0v2"/><path d="M2 16h20v3H2z"/><path d="M12 6v6"/>',
     clipboard: '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>',
@@ -183,7 +184,7 @@
     sun: '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>',
     arrowup: '<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>'
   };
-  MP.ICONS = ['code', 'droplet', 'monitor', 'phoneS', 'table', 'database', 'server', 'cloud', 'terminal', 'layers', 'globe', 'user', 'chart', 'trend', 'image', 'zap', 'star', 'briefcase', 'award', 'shield', 'helmet', 'clipboard', 'filetext', 'checksq', 'tool', 'users', 'target', 'flag', 'lock', 'github', 'mail'];
+  MP.ICONS = ['code', 'droplet', 'monitor', 'phoneS', 'table', 'database', 'server', 'cloud', 'terminal', 'layers', 'globe', 'user', 'chart', 'trend', 'image', 'zap', 'star', 'briefcase', 'award', 'cap', 'shield', 'helmet', 'clipboard', 'filetext', 'checksq', 'tool', 'users', 'target', 'flag', 'lock', 'github', 'mail'];
   MP.icon = function (n, s, cls) {
     return '<svg class="ic' + (cls ? ' ' + cls : '') + '" width="' + (s || 20) + '" height="' + (s || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (P[n] || P.star) + '</svg>';
   };
