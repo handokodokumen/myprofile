@@ -49,6 +49,7 @@
     { k: 'gambar', l: 'Foto', type: 'image', w: 1400, req: 1 }, { k: 'keterangan', l: 'Keterangan (opsional)', max: 120 }],
     title: function (r) { return r.keterangan || 'Foto tanpa keterangan'; }, sub: function () { return ''; }, meta: function () { return ''; } };
   var PROFIL = [
+    { k: 'kata_ketik', l: 'Kata berganti di bawah nama (opsional)', type: 'textarea', max: 300, rows: 3, full: 1, hint: 'Satu per baris, maksimal 5. Contoh: Safety Leader / Inovator Digital K3 / Auditor SMKP. Jabatan di atas selalu muncul pertama.' },
     { k: 'exp_gaya', l: 'Gaya tampilan Pengalaman', type: 'select', opts: [['kartu', 'Kartu per perusahaan (kenaikan jabatan terlihat)'], ['interaktif', 'Interaktif (klik posisi di kiri, detail di kanan)'], ['akordeon', 'Daftar lipat (ringkas, klik untuk membuka)']], full: 1 },
     { k: 'cv_template', l: 'Model CV saat diunduh', type: 'select', opts: [['modern', 'Modern 2 kolom (sidebar berwarna, foto)'], ['klasik', 'Klasik 1 kolom (ringkas, ramah sistem ATS/HRD)'], ['kreatif', 'Kreatif (pita judul, angka sorotan, bar keahlian)']], full: 1 },
     { k: 'foto_url', l: 'Foto profil', type: 'image', w: 900, full: 1 }, { k: 'foto_bentuk', l: 'Bentuk bingkai foto', type: 'select', opts: [['persegi', 'Persegi'], ['potret', 'Potret (lebih tinggi, kepala tidak terpotong)']] },
