@@ -71,7 +71,7 @@
     var potret = p.foto_bentuk === 'potret';
     return '<section id="hero"' + (bg ? ' class="has-bg" style="--hero-bg:url(\'' + esc(bg) + '\')"' : '') + '><div class="wrap hero"><div class="hero-t">' +
       (p.tersedia === 'ya' ? '<span class="badge" role="status"><i></i>' + esc(x.avail) + '</span>' : '') +
-      '<div><h1>' + esc(x.hi) + '<span class="hl">' + esc(p.nama) + '</span></h1><p class="role">' + esc(p.jabatan) + '</p></div>' +
+      '<div><h1>' + esc(x.hi) + '<span class="hl">' + esc(p.nama) + '</span></h1><p class="role" data-words="' + esc([p.jabatan].concat(String(p.kata_ketik || '').split(/\r?\n/).map(function (w) { return w.trim(); }).filter(Boolean).slice(0, 5)).join('|')) + '"><span class="ty" aria-hidden="true"></span><i class="caret" aria-hidden="true"></i><span class="sr">' + esc(p.jabatan) + '</span></p></div>' +
       (p.ringkasan ? '<p class="sum">' + esc(p.ringkasan) + '</p>' : '') +
       '<div class="row no-print"><a class="btn btn-p" href="#projects">' + esc(x.viewProj) + '</a><a class="btn btn-s" href="#contact">' + esc(x.contactMe) + '</a></div>' +
       (links ? '<div class="soc no-print">' + links + '</div>' : '') +
@@ -245,6 +245,30 @@
       sec.classList.remove('arrive'); void sec.offsetWidth; sec.classList.add('arrive'); setTimeout(function () { sec.classList.remove('arrive'); }, 1500);
     });
   }
+  /* ---------- hero hidup: teks diketik berganti-ganti + foto miring mengikuti kursor ---------- */
+  var tyTimer = null;
+  function initTyping() {
+    clearTimeout(tyTimer);
+    var r = $('#hero .role'), el = r && $('.ty', r); if (!el) return;
+    var words = String(r.getAttribute('data-words') || '').split('|').filter(Boolean); if (!words.length) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = words[0]; r.classList.add('still'); return; }
+    var wi = 0, ci = 0, del = false;
+    (function tick() {
+      if (document.hidden) { tyTimer = setTimeout(tick, 600); return; }
+      var w = words[wi];
+      if (!del) { ci++; el.textContent = w.slice(0, ci); if (ci >= w.length) { if (words.length < 2) { r.classList.add('still'); return; } del = true; tyTimer = setTimeout(tick, 2200); return; } tyTimer = setTimeout(tick, 65 + Math.random() * 40); }
+      else { ci--; el.textContent = w.slice(0, ci); if (ci <= 0) { del = false; wi = (wi + 1) % words.length; tyTimer = setTimeout(tick, 350); return; } tyTimer = setTimeout(tick, 28); }
+    })();
+  }
+  function initTilt() {
+    var w = $('.photo-w'); if (!w || !matchMedia('(hover: hover) and (min-width: 1024px)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var f = $('.photo .pf', w), raf = 0;
+    w.addEventListener('pointermove', function (e) {
+      var b = w.getBoundingClientRect(), nx = (e.clientX - b.left) / b.width - .5, ny = (e.clientY - b.top) / b.height - .5;
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(function () { f.style.transform = 'rotateY(' + (nx * 12).toFixed(2) + 'deg) rotateX(' + (-ny * 10).toFixed(2) + 'deg)'; });
+    });
+    w.addEventListener('pointerleave', function () { cancelAnimationFrame(raf); f.style.transform = ''; });
+  }
   function initSk() {
     var el = document.querySelector('.skg.pre'); if (!el) return;
     var go = function () { el.classList.remove('pre'); };
@@ -327,7 +351,7 @@
       '<div class="rt"><button class="lnk" data-act="privacy">' + esc(x.privacy) + '</button><a class="up" href="#hero" aria-label="' + esc(x.top) + '">' + ic('arrowup', 20) + '</a></div></div></footer>' +
       '<dialog class="dlg" id="pv" aria-labelledby="pvT"><h2 id="pvT">' + esc(x.privacy) + '</h2><p>' + esc(k.privacy_text || '') + '</p><button class="btn btn-p" data-act="closepv">' + esc(x.close) + '</button></dialog>';
     var app = $('#app'); app.innerHTML = nav + '<main id="main">' + body + '</main>' + foot; app.removeAttribute('aria-busy');
-    meta(d); spy(); initGal(); initSk(); initMotion(); mountPrint(d);
+    meta(d); spy(); initGal(); initSk(); initMotion(); initTyping(); initTilt(); mountPrint(d);
   }
 
   function meta(d) {
