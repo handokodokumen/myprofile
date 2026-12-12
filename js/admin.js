@@ -30,8 +30,10 @@
       { k: 'tahun', l: 'Tahun', req: 1, max: 30, hint: 'Contoh: 2017 – 2021' }, { k: 'ipk', l: 'IPK / Nilai (opsional)', max: 30, hint: 'Contoh: 3.70 / 4.00' }],
       title: function (r) { return r.institusi; }, sub: function (r) { return r.jurusan; }, meta: function (r) { return r.tahun + (r.ipk ? ' · ' + r.ipk : ''); } },
     Keahlian: { noun: 'keahlian', fields: [
-      { k: 'nama', l: 'Nama keahlian', req: 1, max: 40 }, { k: 'ikon', l: 'Ikon', type: 'icon' }, { k: 'level', l: 'Tingkat kemahiran', type: 'level' }],
-      title: function (r) { return r.nama; }, sub: function (r) { return lvlHtml(r.level) + ' ' + LVL[(+r.level || 3) - 1]; }, meta: function () { return ''; }, subHtml: true },
+      { k: 'nama', l: 'Nama keahlian', req: 1, max: 40 }, { k: 'ikon', l: 'Ikon', type: 'icon' }, { k: 'level', l: 'Tingkat kemahiran', type: 'level' },
+      { k: 'kelompok', l: 'Kelompok / bidang (opsional)', max: 40, hint: 'Contoh: Keselamatan Pertambangan, Alat Kerja. Keahlian dengan kelompok sama ditampilkan bersama.' },
+      { k: 'keterangan', l: 'Keterangan singkat (opsional)', max: 90, hint: 'Contoh: 8 tahun, lead auditor' }],
+      title: function (r) { return r.nama; }, sub: function (r) { return lvlHtml(r.level) + ' ' + LVL[(+r.level || 3) - 1] + (r.kelompok ? ' · ' + esc(r.kelompok) : ''); }, meta: function () { return ''; }, subHtml: true },
     Proyek: { noun: 'proyek', fields: [
       { k: 'judul', l: 'Judul proyek', req: 1, max: 100 }, { k: 'deskripsi', l: 'Deskripsi singkat', type: 'textarea', max: 600 },
       { k: 'gambar', l: 'Gambar sampul', type: 'image', w: 1200 }, { k: 'demo', l: 'Tautan demo', type: 'url', hint: 'Kosongkan jika tidak ada — tombol Live Demo disembunyikan.' },
