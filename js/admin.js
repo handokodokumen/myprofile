@@ -39,7 +39,10 @@
       { k: 'judul', l: 'Judul proyek', req: 1, max: 100 }, { k: 'deskripsi', l: 'Deskripsi singkat', type: 'textarea', max: 600 },
       { k: 'gambar', l: 'Gambar sampul', type: 'image', w: 1200 }, { k: 'demo', l: 'Tautan demo', type: 'url', hint: 'Kosongkan jika tidak ada — tombol Live Demo disembunyikan.' },
       { k: 'kode', l: 'Tautan kode', type: 'url' }, { k: 'tahun', l: 'Tahun', type: 'year' }, { k: 'tag', l: 'Teknologi (pisahkan koma)', max: 160, hint: 'Contoh: React, TypeScript, Tailwind' },
-      { k: 'unggulan', l: 'Tandai sebagai proyek unggulan', type: 'check' }],
+      { k: 'kategori', l: 'Kategori (opsional)', max: 30, hint: 'Contoh: Perusahaan, Sosial, Pribadi.' },
+      { k: 'peran', l: 'Peran saya (opsional)', max: 100, hint: 'Contoh: Inisiator dan pengembang utama.' },
+      { k: 'dampak', l: 'Dampak / hasil (opsional)', type: 'textarea', max: 220, rows: 3, hint: 'Hasil nyata dalam 1–2 kalimat. Contoh: GAP administrasi K3 berkurang dan temuan lapangan lebih cepat ditindaklanjuti.' },
+      { k: 'unggulan', l: 'Tandai sebagai proyek unggulan (tampil besar di atas)', type: 'check' }],
       title: function (r) { return r.judul + (r.unggulan === 'ya' ? '<span class="pill">Unggulan</span>' : ''); }, titleHtml: true, sub: function (r) { return r.tag || r.deskripsi; }, meta: function (r) { return r.tahun; } },
     Sertifikat: { noun: 'sertifikat', fields: [
       { k: 'nama', l: 'Nama sertifikat', req: 1, max: 120 }, { k: 'penerbit', l: 'Penerbit', max: 120 }, { k: 'tahun', l: 'Tahun', type: 'year' }, { k: 'tautan', l: 'Tautan kredensial', type: 'url' }],
