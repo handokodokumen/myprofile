@@ -12,7 +12,7 @@
       sub: { skills: 'Alat, kerangka kerja, dan keahlian yang saya pakai sehari-hari.', projects: 'Pilihan karya yang pernah saya bangun.' },
       hi: 'Halo, saya ', avail: 'Terbuka untuk Peluang', viewProj: 'Lihat Proyek', contactMe: 'Hubungi Saya', dl: 'Unduh CV', moreAbout: 'Lihat Pengalaman', xmore: 'Lihat {n} poin lagi', lvl: ['Pemula', 'Dasar', 'Menengah', 'Mahir', 'Ahli'], readMore: 'Baca selengkapnya', readLess: 'Tampilkan lebih sedikit', glance: 'Informasi Singkat', pr: { co: 'Perusahaan', yr: 'th', mo: 'bln', cur: 'Saat ini', yrs: 'Tahun Pengalaman', pos: 'Posisi', crt: 'Sertifikasi', prj: 'Proyek', contact: 'Kontak', sum: 'Ringkasan Profil', exp: 'Pengalaman Kerja', edu: 'Pendidikan', skills: 'Keahlian', cert: 'Sertifikasi', proj: 'Proyek', now: 'Sekarang', gpa: 'IPK' },
       info: { nama: 'Nama', email: 'Email', lokasi: 'Lokasi', telepon: 'Telepon', pendidikan: 'Pendidikan', ipk: 'IPK / Nilai' },
-      demo: 'Live Demo', code: 'Lihat Kode', feat: 'Unggulan', now: 'Sekarang', cred: 'Lihat Kredensial',
+      demo: 'Live Demo', code: 'Lihat Kode', feat: 'Unggulan', pj: { detail: 'Lihat Detail', impact: 'Dampak', role: 'Peran Saya', tech: 'Teknologi', about: 'Tentang Proyek', close: 'Tutup', prev: 'Sebelumnya', next: 'Berikutnya', zoom: 'Klik gambar untuk perbesar', fit: 'Klik untuk kecilkan' }, now: 'Sekarang', cred: 'Lihat Kredensial',
       cta: 'Sedang mencari kolaborasi, proyek, atau peluang baru? Mari berdiskusi.', sendMail: 'Kirim Email', li: 'Hubungi via LinkedIn',
       rights: 'Hak cipta dilindungi.', privacy: 'Kebijakan Privasi', top: 'Kembali ke atas', close: 'Tutup', mode: 'Ubah mode tampilan', menu: 'Buka menu',
       dlOk: 'Mengunduh CV…', print: 'Membuka dialog cetak — pilih "Simpan sebagai PDF"', errT: 'CV belum dapat ditampilkan', retry: 'Coba lagi',
@@ -25,7 +25,7 @@
       sub: { skills: 'Core tools, frameworks, and craft I use every day.', projects: 'Selected work I have built.' },
       hi: "Hi, I'm ", avail: 'Available for Opportunities', viewProj: 'View My Projects', contactMe: 'Contact Me', dl: 'Download CV', moreAbout: 'My Experience', xmore: 'Show {n} more points', lvl: ['Beginner', 'Basic', 'Intermediate', 'Advanced', 'Expert'], readMore: 'Read more', readLess: 'Show less', glance: 'At a Glance', pr: { co: 'Companies', yr: 'yr', mo: 'mo', cur: 'Current', yrs: 'Years Experience', pos: 'Roles', crt: 'Certifications', prj: 'Projects', contact: 'Contact', sum: 'Profile Summary', exp: 'Work Experience', edu: 'Education', skills: 'Skills', cert: 'Certifications', proj: 'Projects', now: 'Present', gpa: 'GPA' },
       info: { nama: 'Name', email: 'Email', lokasi: 'Location', telepon: 'Phone', pendidikan: 'Education', ipk: 'GPA / Score' },
-      demo: 'Live Demo', code: 'View Code', feat: 'Featured', now: 'Present', cred: 'View Credential',
+      demo: 'Live Demo', code: 'View Code', feat: 'Featured', pj: { detail: 'View Details', impact: 'Impact', role: 'My Role', tech: 'Tech', about: 'About the Project', close: 'Close', prev: 'Previous', next: 'Next', zoom: 'Click image to zoom', fit: 'Click to shrink' }, now: 'Present', cred: 'View Credential',
       cta: "Looking for collaboration, a project, or a new opportunity? Let's talk.", sendMail: 'Send Email', li: 'Connect on LinkedIn',
       rights: 'All rights reserved.', privacy: 'Privacy Policy', top: 'Back to top', close: 'Close', mode: 'Toggle display mode', menu: 'Open menu',
       dlOk: 'Downloading CV…', print: 'Opening print dialog — choose "Save as PDF"', errT: 'CV cannot be displayed yet', retry: 'Try again',
@@ -276,18 +276,73 @@
     var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { go(); io.disconnect(); } }, { threshold: .15 });
     io.observe(el);
   }
-  function sProj(d, cls) {
-    var x = t();
-    return '<section id="projects" class="s ' + cls + '"><div class="wrap">' + heading('projects', true) + '<div class="proj">' +
-      d.proyek.map(function (p) {
-        var im = MP.img(p.gambar, 800), demo = MP.safeUrl(p.demo), kode = MP.safeUrl(p.kode), tags = String(p.tag || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
-        return '<article class="pc"><div class="im">' + (im ? '<img src="' + esc(im) + '" alt="' + esc(p.judul) + '" width="800" height="450" loading="lazy" decoding="async">' : ic('layers', 44)) + '</div><div class="bd"><header><h3>' + esc(p.judul) + '</h3>' +
-          (p.unggulan === 'ya' ? '<span class="feat">' + esc(x.feat) + '</span>' : '') + '</header>' + (p.deskripsi ? '<p>' + esc(p.deskripsi) + '</p>' : '') +
-          (tags.length ? '<div class="tags">' + tags.map(function (g) { return '<span class="tag">' + esc(g) + '</span>'; }).join('') + '</div>' : '') +
-          ((demo || kode) ? '<footer>' + (demo ? '<a class="btn btn-p btn-sm" href="' + esc(demo) + '" target="_blank" rel="noopener">' + ic('link', 16) + esc(x.demo) + '</a>' : '') + (kode ? '<a class="btn btn-s btn-sm" href="' + esc(kode) + '" target="_blank" rel="noopener">' + ic('code', 16) + esc(x.code) + '</a>' : '') + '</footer>' : '') +
-          '</div></article>';
-      }).join('') + '</div></div></section>';
+  /* ---- Proyek: satu unggulan besar + kartu ringkas, gambar dalam bingkai perangkat, jendela detail ---- */
+  var projList = [];
+  function pjTags(p) { return String(p.tag || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean); }
+  function pjShot(p, w, alt) {
+    var im = MP.img(p.gambar, w);
+    return '<div class="dev"><div class="dbar" aria-hidden="true"><i></i><i></i><i></i></div><div class="dsc">' +
+      (im ? '<img src="' + esc(im) + '" alt="' + esc(alt || p.judul) + '" loading="lazy" decoding="async">' : '<span class="dph">' + ic('layers', 44) + '</span>') + '</div></div>';
   }
+  function pjCard(p, i, big) {
+    var x = t(), tags = pjTags(p), demo = MP.safeUrl(p.demo), kode = MP.safeUrl(p.kode);
+    return '<article class="pc' + (big ? ' big' : '') + '" tabindex="0" role="button" data-act="projopen" data-i="' + i + '" aria-label="' + esc(p.judul) + ' — ' + esc(x.pj.detail) + '">' +
+      '<div class="im">' + pjShot(p, big ? 1400 : 900) + '</div><div class="bd"><div class="chips">' +
+      (p.kategori ? '<span class="cat">' + esc(p.kategori) + '</span>' : '') + (p.unggulan === 'ya' ? '<span class="feat">' + esc(x.feat) + '</span>' : '') + (p.tahun ? '<span class="yr2">' + esc(p.tahun) + '</span>' : '') + '</div>' +
+      '<h3>' + esc(p.judul) + '</h3>' + (p.deskripsi ? '<p class="ds">' + esc(String(p.deskripsi).split(/\r?\n/)[0].replace(/^\s*[-•]\s*/, '')) + '</p>' : '') +
+      (p.dampak ? '<div class="imp"><span class="ico">' + ic('target', 16) + '</span><div><small>' + esc(x.pj.impact) + '</small><b>' + esc(p.dampak) + '</b></div></div>' : '') +
+      (tags.length ? '<div class="tags">' + tags.slice(0, big ? 8 : 4).map(function (g) { return '<span class="tag">' + esc(g) + '</span>'; }).join('') + (!big && tags.length > 4 ? '<span class="tag">+' + (tags.length - 4) + '</span>' : '') + '</div>' : '') +
+      '<footer><span class="more">' + esc(x.pj.detail) + ic('right', 16) + '</span>' +
+      ((demo || kode) ? '<span class="lk no-print">' + (demo ? '<a href="' + esc(demo) + '" target="_blank" rel="noopener" aria-label="' + esc(x.demo) + '" title="' + esc(x.demo) + '">' + ic('link', 16) + '</a>' : '') + (kode ? '<a href="' + esc(kode) + '" target="_blank" rel="noopener" aria-label="' + esc(x.code) + '" title="' + esc(x.code) + '">' + ic('code', 16) + '</a>' : '') + '</span>' : '') + '</footer></div></article>';
+  }
+  function sProj(d, cls) {
+    var all = d.proyek, fi = -1;
+    all.forEach(function (p, i) { if (fi < 0 && p.unggulan === 'ya') fi = i; });
+    if (fi < 0 && all.length > 2) fi = 0;                                           // tanpa penanda: proyek pertama jadi besar
+    projList = all.slice(); var order = [];
+    if (fi >= 0) order.push(fi); all.forEach(function (p, i) { if (i !== fi) order.push(i); });
+    var rest = all.length - (fi >= 0 ? 1 : 0), cols = (rest % 3 === 0 || rest === 5) ? 3 : 2;
+    return '<section id="projects" class="s ' + cls + '"><div class="wrap">' + heading('projects', true) + '<div class="proj c' + cols + '">' +
+      order.map(function (i, n) { return pjCard(all[i], i, fi >= 0 && n === 0); }).join('') + '</div></div></section>';
+  }
+  var pjOpen = -1, pjLast = null;
+  function pjModalHtml(i) {
+    var p = projList[i], x = t(), tags = pjTags(p), demo = MP.safeUrl(p.demo), kode = MP.safeUrl(p.kode), im = MP.img(p.gambar, 1800);
+    return '<div class="pjw" role="dialog" aria-modal="true" aria-label="' + esc(p.judul) + '"><div class="pjb" data-act="projclose"></div><div class="pjd">' +
+      '<button class="pjx" type="button" data-act="projclose" aria-label="' + esc(x.pj.close) + '">' + ic('x', 20) + '</button>' +
+      (projList.length > 1 ? '<button class="pjn pjp" type="button" data-act="projprev" aria-label="' + esc(x.pj.prev) + '">' + ic('left', 20) + '</button><button class="pjn pjq" type="button" data-act="projnext" aria-label="' + esc(x.pj.next) + '">' + ic('right', 20) + '</button>' : '') +
+      '<div class="pjm">' + (im ? '<div class="pjz" data-act="projzoom" title="' + esc(x.pj.zoom) + '"><img src="' + esc(im) + '" alt="' + esc(p.judul) + '"></div><p class="pjh">' + esc(x.pj.zoom) + '</p>' : pjShot(p, 900)) + '</div>' +
+      '<div class="pjt"><div class="chips">' + (p.kategori ? '<span class="cat">' + esc(p.kategori) + '</span>' : '') + (p.unggulan === 'ya' ? '<span class="feat">' + esc(x.feat) + '</span>' : '') + (p.tahun ? '<span class="yr2">' + esc(p.tahun) + '</span>' : '') + '</div>' +
+      '<h3>' + esc(p.judul) + '</h3>' +
+      (p.peran ? '<div class="pjr"><small>' + esc(x.pj.role) + '</small><b>' + esc(p.peran) + '</b></div>' : '') +
+      (p.dampak ? '<div class="imp"><span class="ico">' + ic('target', 18) + '</span><div><small>' + esc(x.pj.impact) + '</small><b>' + esc(p.dampak) + '</b></div></div>' : '') +
+      (p.deskripsi ? '<h4>' + esc(x.pj.about) + '</h4><div class="bx">' + rich(p.deskripsi) + '</div>' : '') +
+      (tags.length ? '<h4>' + esc(x.pj.tech) + '</h4><div class="tags">' + tags.map(function (g) { return '<span class="tag">' + esc(g) + '</span>'; }).join('') + '</div>' : '') +
+      ((demo || kode) ? '<div class="row pjl">' + (demo ? '<a class="btn btn-p btn-sm" href="' + esc(demo) + '" target="_blank" rel="noopener">' + ic('link', 16) + esc(x.demo) + '</a>' : '') + (kode ? '<a class="btn btn-s btn-sm" href="' + esc(kode) + '" target="_blank" rel="noopener">' + ic('code', 16) + esc(x.code) + '</a>' : '') + '</div>' : '') +
+      '</div></div></div>';
+  }
+  function pjShow(i) {
+    var n = projList.length; if (!n) return; i = ((i % n) + n) % n;
+    var old = document.querySelector('.pjw'); if (old) old.remove();
+    pjLast = pjLast || document.activeElement; pjOpen = i;
+    document.body.insertAdjacentHTML('beforeend', pjModalHtml(i));
+    document.documentElement.classList.add('pj-lock');
+    var w = document.querySelector('.pjw'); requestAnimationFrame(function () { w.classList.add('in'); var c = w.querySelector('.pjx'); if (c) c.focus({ preventScroll: true }); });
+  }
+  function pjClose() {
+    var w = document.querySelector('.pjw'); if (!w) return; pjOpen = -1;
+    document.documentElement.classList.remove('pj-lock'); w.classList.remove('in');
+    setTimeout(function () { w.remove(); }, 220);
+    if (pjLast && pjLast.focus) pjLast.focus({ preventScroll: true }); pjLast = null;
+  }
+  document.addEventListener('keydown', function (e) {
+    if (pjOpen < 0) return;
+    if (e.key === 'Escape') pjClose(); else if (e.key === 'ArrowRight') pjShow(pjOpen + 1); else if (e.key === 'ArrowLeft') pjShow(pjOpen - 1);
+    else if (e.key === 'Tab') { var w = document.querySelector('.pjw'), f = w && w.querySelectorAll('button, a[href]'); if (f && f.length) { var a0 = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a0) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a0.focus(); } } }
+  });
+  document.addEventListener('keydown', function (e) {                    // kartu bisa dibuka dengan Enter / Spasi
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('pc') && e.target.getAttribute('data-act') === 'projopen') { e.preventDefault(); pjShow(+e.target.getAttribute('data-i')); }
+  });
   function sGallery(d, cls) {
     var g = d.galeri || [], x = t(), many = g.length > 1;
     return '<section id="gallery" class="s ' + cls + ' no-print-sec"><div class="wrap">' + heading('gallery') + '<div class="gal' + (many ? '' : ' one') + '" role="region" aria-roledescription="carousel" aria-label="' + esc(x.nav.gallery) + '">' +
@@ -530,6 +585,11 @@
     if (!b) return;
     var act = b.getAttribute('data-act');
     if (act === 'dl') download();
+    else if (act === 'projopen') { if (e.target.closest && e.target.closest('.lk a')) return; pjLast = document.activeElement; pjShow(+b.getAttribute('data-i')); }
+    else if (act === 'projclose') pjClose();
+    else if (act === 'projprev') pjShow(pjOpen - 1);
+    else if (act === 'projnext') pjShow(pjOpen + 1);
+    else if (act === 'projzoom') { b.classList.toggle('full'); var hh = document.querySelector('.pjh'); if (hh) hh.textContent = b.classList.contains('full') ? t().pj.fit : t().pj.zoom; }
     else if (act === 'xtab') {
       var box = b.closest('.xi'), ix = +b.getAttribute('data-i');
       MP.$$('.xtab', box).forEach(function (el, k) { el.classList.toggle('on', k === ix); el.setAttribute('aria-selected', k === ix); });
